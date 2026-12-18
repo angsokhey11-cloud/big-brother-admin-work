@@ -14,6 +14,8 @@
 <div id="rateWrap" style="display:none"><label for="rate">Admin-approved exchange rate (KHR per USD)</label><input id="rate" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 4050"></div>
 <div style="grid-column:1/-1;background:#f2f7fd;border-radius:10px;padding:12px"><span style="font-size:12px;color:#60748b">Payment equivalent</span><div id="equivalent" style="font-size:22px;font-weight:900;margin-top:4px">—</div></div></div>
 <div id="bbBankReuseNotice" hidden role="status" style="margin-top:13px;border:1px solid #c2d7ea;background:#f3f9ff;color:#1d5080;padding:11px 12px;border-radius:10px;font-size:12px;line-height:1.55"></div>
+<section id="outletSplit" hidden style="margin-top:16px;border:1px solid #c2d7ea;background:#f3f9ff;border-radius:10px;padding:14px">
+<h2>Linked outlets & outstanding A/R</h2><p id="splitStatus" role="status"></p><div id="splitRows"></div><div class="actions"><button type="button" id="splitSuggest" class="secondary">Suggest allocations</button></div><p id="splitTotal" role="status"></p><p>Allocate in the original bank currency. Registration makes the assigned funds available; it does not settle invoices. Assign the full receipt before registering.</p></section>
 <div class="actions"><button id="verify">Register verified payment</button><a class="secondary" style="display:inline-flex;align-items:center;padding:11px 17px;background:#e7eff8;border-radius:8px;text-decoration:none;font-weight:bold" href="bank-history.html">View Transaction History →</a></div>
 <p id="message" class="message" role="status"></p></section>
 </main>
@@ -43,6 +45,52 @@ let customers=[];
 let identities=[];
 let busy=false;
 let identityBusy=false;
+let outletRows=[],outletKey=0,outletSeq=0,outletLoading=false,outletError=false;
+const payerKey=x=>String(x||'').toLowerCase().replace(/[.,\-_]+/g,' ').replace(/\s+/g,' ').trim();
+const currentIdentity=()=>Number($('bank').selectedOptions[0]?.dataset?.identity||0);
+const unitFactor=()=> $('currency').value==='KHR'?1:100;
+function minor(v){const n=Number(v),f=unitFactor();return Number.isFinite(n)&&n>=0&&Number.isSafeInteger(Math.round(n*f))&&Math.abs(n*f-Math.round(n*f))<0.000001?Math.round(n*f):NaN;}
+function bankFmt(v){return $('currency').value+' '+(v/unitFactor()).toLocaleString('en-US',{minimumFractionDigits:unitFactor()===100?2:0,maximumFractionDigits:unitFactor()===100?2:0});}
+function shareInputs(){return Array.from($('splitRows').querySelectorAll('input[data-outlet]'));}
+function shareTotal(){const vals=shareInputs().map(x=>minor(x.value));return vals.every(Number.isFinite)?vals.reduce((a,b)=>a+b,0):NaN;}
+function renderTotals(){const n=minor($('amount').value),used=shareTotal();$('splitTotal').textContent=Number.isFinite(n)&&Number.isFinite(used)?'Allocated: '+bankFmt(used)+' · Remaining: '+(n<used?'-':'')+bankFmt(Math.abs(n-used)):'Enter valid amounts in bank currency.';}
+function renderOutlets(reset=true){
+ const p=$('outletSplit');
+ if(outletRows.length<2){p.hidden=!outletLoading&&!outletError;$('splitRows').replaceChildren();$('splitSuggest').hidden=true;$('splitTotal').textContent='';return;}
+ p.hidden=false;$('splitSuggest').hidden=false;
+ const old=reset?{}:Object.fromEntries(shareInputs().map(x=>[x.dataset.outlet,x.value]));
+ $('splitStatus').textContent='Shared payer: '+outletRows.length+' linked outlets. Review live outstanding balances and confirm the amounts.';
+ $('splitRows').innerHTML=outletRows.map(r=>'<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,145px);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #d5e1ee"><div><strong>'+esc(r.name)+'</strong><div class="identity-note">'+esc(r.customerId)+' · '+esc(r.location)+'</div><div>Outstanding: USD '+Number(r.usd).toFixed(2)+' · KHR '+Number(r.khr).toLocaleString('en-US')+'</div></div><div><label>Allocate '+esc($('currency').value)+'</label><input aria-label="Allocate '+esc(r.name)+'" data-outlet="'+esc(r.customerId)+'" type="number" min="0" step="'+(unitFactor()===1?'1':'0.01')+'" value="'+esc(old[r.customerId]??'0')+'"></div></div>').join('');
+ shareInputs().forEach(x=>x.addEventListener('input',renderTotals));renderTotals();
+}
+async function loadOutlets(){
+ const key=currentIdentity();
+ if(key===outletKey&&!outletError)return;
+ outletKey=key;const seq=++outletSeq;outletRows=[];outletError=false;outletLoading=!!key;
+ $('splitStatus').textContent=key?'Loading outstanding balances…':'';renderOutlets();
+ if(!key)return;
+ try{
+ const rows=await adapter.rpc('bb_bank_verify_outlet_candidates_v1',{p_identity_id:key});
+ if(seq!==outletSeq)return;
+ if(!Array.isArray(rows)||!rows.length)throw Error('No active linked outlet returned');
+ outletRows=rows;outletLoading=false;renderOutlets();updateEquivalent();
+ }catch(e){if(seq!==outletSeq)return;outletLoading=false;outletError=true;$('splitStatus').textContent='Cannot load outlet balances: '+(e.message||e)+'. Re-select payer to retry.';renderOutlets();}
+}
+$('bank').addEventListener('change',()=>void loadOutlets());
+$('splitSuggest').onclick=()=>{
+ const amount=minor($('amount').value);if(!Number.isFinite(amount)||amount<=0)return msg('Enter a valid bank amount first.',true);
+ const cur=$('currency').value,rate=Number($('rate').value),anchor=selectedCustomer()?.customer_id,f=unitFactor();
+ const caps=outletRows.map(r=>({id:r.customerId,cap:Math.floor((cur==='USD'?Number(r.usd)+(rate>1?Number(r.khr)/rate:0):Number(r.khr)+(rate>1?Number(r.usd)*rate:0))*f+1e-7)}));
+ const exact=caps.filter(r=>r.cap===amount);
+ let left=amount;const assigned={};
+ if(exact.length===1){assigned[exact[0].id]=amount;left=0;}
+ else if(exact.length>1){return msg('Multiple exact matches. Choose the intended outlet manually.',true);}
+ else for(const r of [...caps].sort((a,b)=>Number(b.id===anchor)-Number(a.id===anchor)||a.id.localeCompare(b.id))){const take=Math.min(left,r.cap);assigned[r.id]=take;left-=take;}
+ shareInputs().forEach(x=>x.value=String((assigned[x.dataset.outlet]||0)/f));renderTotals();
+ msg(left?'Suggested from outstanding balances; assign the remainder manually.':'Suggested allocations ready. Review before registering.');
+};
+$('amount').addEventListener('input',renderTotals);
+$('currency').addEventListener('change',()=>renderOutlets(true));
 let lastIdentityPromptCustomer='';
 let previousIdCheck=null,previousIdCheckSeq=0,previousIdTimer=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -123,6 +171,7 @@ function updateBankChoices(promptIfMissing=false){
  $('bankHint').textContent=!c?'Choose a customer first.':
    options.length?options.length+' registered payer '+(options.length===1?'identity':'identities')+' for '+c.customer_name+'.':
    'No active payer identity for '+c.customer_name+'. Quick register is required.';
+ void loadOutlets();
  if(c&&!options.length&&promptIfMissing&&lastIdentityPromptCustomer!==c.customer_id){
    lastIdentityPromptCustomer=c.customer_id;
    openIdentityModal(c);
@@ -162,7 +211,7 @@ async function init(){
 }
 function updateEquivalent(){
  const bankCur=$('currency').value,invCur=$('invoiceCurrency').value;
- $('rateWrap').style.display=bankCur===invCur?'none':'';
+ $('rateWrap').style.display=bankCur===invCur&&outletRows.length<2?'none':'';
  const n=Number($('amount').value),rate=Number($('rate').value);
  const eq=bankCur===invCur?n:bankCur==='KHR'?n/rate:n*rate;
  $('equivalent').textContent=n>0 && Number.isFinite(eq) && eq>0 ? (invCur==='USD'?'$':'៛')+eq.toLocaleString(undefined,{maximumFractionDigits:invCur==='USD'?2:0}) : '—';
@@ -189,7 +238,8 @@ $('identitySave').onclick=async()=>{
      p_identity_id:null
    });
    await refreshIdentities();
-   $('bank').value=bank;
+   $('bank').value=holder;
+ void loadOutlets();
    closeIdentityModal();
    msg('Payment identity saved for '+c.customer_name+'. You can continue registering the verified transaction.');
  }catch(e){$('identityMessage').textContent=e.message||String(e)}
@@ -197,6 +247,8 @@ $('identitySave').onclick=async()=>{
 };
 $('verify').onclick=async()=>{
  if(busy)return;
+ busy=true;$('verify').disabled=true;
+ try{
  const c=customers.find(x=>customerLabel(x)===$('customer').value.trim());
  const id=$('transaction').value.trim().toUpperCase(),amount=Number($('amount').value),currency=$('currency').value,invoiceCurrency=$('invoiceCurrency').value,rate=currency===invoiceCurrency?1:Number($('rate').value),receivedDate=$('receivedDate').value;
  if(!c)return msg('Choose an exact customer from the list.',true);
@@ -205,6 +257,26 @@ $('verify').onclick=async()=>{
  if(!id||!Number.isFinite(amount)||amount<=0)return msg('Enter a valid transaction ID and positive bank amount.',true);
  if(!receivedDate)return msg('Choose the date the bank payment was received.',true);
  if(!Number.isFinite(rate)||rate<=0||(currency!==invoiceCurrency&&rate<=1))return msg('Enter the Admin-approved KHR per USD exchange rate.',true);
+ const payerIdentityId=currentIdentity();
+ if(outletLoading||outletError||outletKey!==payerIdentityId)return msg('Wait for matching outlet balances or re-select payer.',true);
+ const payerName=$('bank').value;
+ const expected=minor(amount);
+ if(!Number.isFinite(expected)||expected<=0)return msg('Use valid bank-currency precision.',true);
+ let shares=[];
+ if(outletRows.length>1){
+  if(shareTotal()!==expected)return msg('Allocate the full bank receipt to the linked outlets.',true);
+  shares=shareInputs().map(x=>({customerId:x.dataset.outlet,amount:minor(x.value)/unitFactor()})).filter(x=>x.amount>0);
+ }
+ let target=c,identityId=payerIdentityId;
+ if(shares.length===1&&shares[0].customerId!==c.customer_id){
+  target=customers.find(x=>x.customer_id===shares[0].customerId);
+  const match=identities.find(x=>x.customer_id===shares[0].customerId&&x.active===true&&payerKey(x.account_holder_name)===payerKey(payerName));
+  if(!target||!match)return msg('Select the intended outlet and its registered payer first.',true);
+  identityId=Number(match.identity_id);
+ }
+ const args={p_customer_id:target.customer_id,p_transaction_id:id,p_amount:amount,p_currency:currency,p_invoice_currency:invoiceCurrency,p_exchange_rate:rate,p_received_date:receivedDate,p_payer_identity_id:identityId,p_bank_name:null};
+ const split=shares.length>1;
+ const snapshot=JSON.stringify([id,amount,currency,invoiceCurrency,rate,receivedDate,currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]);
  let idInfo;
  try{
   idInfo=await inspectBankId(true);
@@ -217,19 +289,15 @@ $('verify').onclick=async()=>{
    ?'\nPrevious registered amount: '+idInfo.previousBankCurrency+' '+Number(idInfo.previousBankAmount).toFixed(2):'';
  const correctionNotice=wasCancelled
    ?'\n\nPREVIOUSLY CANCELLED ID (never used). Confirm the actual bank statement amount and received date before approving. This re-registration will be audited.'+previousLine:'';
- const registerMessage='I confirmed this transfer in my bank account:\n'+id+'\n'+customerLabel(c)+'\nPayer: '+$('bank').value+'\nReceived: '+receivedDate+'\n'+currency+' '+amount+'\nInvoice currency: '+invoiceCurrency+'\nExchange rate: '+rate+correctionNotice+'\n\nRegister for staff Invoice Generator?';
+ const registerMessage='I confirmed this transfer in my bank account:\n'+id+'\n'+customerLabel(target)+'\nPayer: '+$('bank').value+'\nReceived: '+receivedDate+'\n'+currency+' '+amount+'\nInvoice currency: '+invoiceCurrency+'\nExchange rate: '+rate+correctionNotice+(shares.length?'\nOutlet allocations:\n'+shares.map(x=>(outletRows.find(r=>r.customerId===x.customerId)?.name||x.customerId)+' — '+currency+' '+x.amount).join('\n'):'')+'\n\nRegister for staff Invoice Generator?';
  const registerOk=window.bbConfirm?await window.bbConfirm(registerMessage,{title:'Register Verified Payment',okText:'Register Payment',cancelText:'Cancel'}):confirm(registerMessage);
  if(!registerOk)return;
- busy=true;$('verify').disabled=true;
- try{
-  const selectedPayerOption=$('bank').selectedOptions[0];
-  const payerIdentityId=Number(selectedPayerOption?.dataset?.identity||0);
-  if(!payerIdentityId)throw new Error('Choose a valid registered payer identity.');
-  const registered=await adapter.rpc('bb_bank_register_invoice_tx_v4',{p_customer_id:c.customer_id,p_transaction_id:id,p_amount:amount,p_currency:currency,p_invoice_currency:invoiceCurrency,p_exchange_rate:rate,p_received_date:receivedDate,p_payer_identity_id:payerIdentityId,p_bank_name:null});
-  const linkedCount=payerLinkedOutletCount($('bank').value);
-  msg((registered?.reRegistered?'Cancelled, unused bank ID re-registered with audit record. ':'')+'Verified bank receipt registered ONCE for '+c.customer_name+'.'+
-    (linkedCount>1?' SHARED PAYER: '+linkedCount+' linked outlets. Open Transaction History → Allocate Outlets BEFORE any invoice or A/R uses this receipt.':''));
-  $('transaction').value='';$('amount').value='';previousIdCheck=null;previousIdCheckSeq++;showBankIdStatus(null);updateEquivalent();
+ if(snapshot!==JSON.stringify([$('transaction').value.trim().toUpperCase(),Number($('amount').value),$('currency').value,$('invoiceCurrency').value,$('currency').value===$('invoiceCurrency').value?1:Number($('rate').value),$('receivedDate').value,currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]))return msg('Form changed during confirmation. Review and retry.',true);
+ const registered=await adapter.rpc(split?'bb_bank_verify_split_v1':'bb_bank_register_invoice_tx_v4',split?{...args,p_shares:shares}:args);
+ if(registered?.success!==true)throw Error('Registration result not confirmed. Check transaction history before retrying.');
+ msg('Verified receipt registered once '+(split?'and allocated to '+shares.length+' outlets.':'for '+target.customer_name+'.'));
+ shareInputs().forEach(x=>x.value='0');
+  $('transaction').value='';$('amount').value='';previousIdCheck=null;previousIdCheckSeq++;showBankIdStatus(null);updateEquivalent();renderTotals();
  }catch(e){msg(e.message||String(e),true)}
  finally{busy=false;$('verify').disabled=false}
 };
