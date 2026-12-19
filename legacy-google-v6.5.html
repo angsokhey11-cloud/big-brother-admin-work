@@ -2314,6 +2314,9 @@ async function openReview(requestId){
   $("reviewList").innerHTML="";
   $("reviewMeta").innerHTML="";
 
+  $("reviewPaymentMethod").disabled=false;
+  $("reviewTransactionId").readOnly=false;
+  $("reviewBankName").disabled=false;
   $("reviewPaymentMethod").value="";
   $("reviewCashUSD").value="0";
   $("reviewCashKHR").value="0";
@@ -2366,6 +2369,17 @@ async function openReview(requestId){
       }
     }
 
+    if(r.requestType==="Bank Assistant"){
+      $("reviewPaymentMethod").value="Bank";
+      $("reviewPaymentMethod").disabled=true;
+      $("reviewTransactionId").value=r.transactionId||"";
+      $("reviewTransactionId").readOnly=true;
+      if(Array.isArray(r.consolidatedSources)&&r.consolidatedSources.length){
+        $("reviewBankName").value=r.bankPayment||"";
+        $("reviewBankName").disabled=true;
+        $("reviewMeta").innerHTML+="<hr><strong>Consolidated Bank Assistant · Original receipts</strong>"+r.consolidatedSources.map(x=>`<div class="batch-item"><span>${esc(adminDateShown(x.receivedDate))} · ${esc(x.transactionId)} · ${esc(x.bankName)}</span><strong>${money(x.amount,r.currency)}</strong></div>`).join("")+"<p>One approval records the listed original bank payments. The first receipt is shown in the Bank field below.</p>";
+      }
+    }
     togglePendingReceivableMethod();
 
   }catch(e){
@@ -2446,7 +2460,7 @@ async function clearRequest(){
     alert(
       `Receivable request cleared successfully.\n`+
       `Payment Method: ${d.paymentMethod||method}\n`+
-      `Payment ID: ${d.paymentId||""}\n`+
+      `Payment ID: ${Array.isArray(d.paymentIds)?d.paymentIds.join(", "):d.paymentId||""}\n`+
       `Approved by: ${d.approvedBy||"Admin"}`+
       (method==="Cash"?"\nReceivable Cash added to Vault.":"")
     );
