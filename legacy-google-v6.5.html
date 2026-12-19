@@ -1944,6 +1944,21 @@ function openPendingDailyCashReview(requestId){
         : "Accept will add the physical USD/KHR to Cash Vault."
     }`;
 
+  const deductionRows=[
+    ...(Array.isArray(r.customerRefundLines)?r.customerRefundLines:[]).map(x=>({id:x.refundId,label:x.customer,date:x.date,currency:x.currency,amount:x.amount,sources:(x.sources||[]).map(s=>s.transactionId).join(", ")})),
+    ...(Array.isArray(r.expenseLines)?r.expenseLines:[]).map(x=>({id:x.expenseId,label:x.description,date:x.date,currency:x.currency,amount:x.amount,sources:""}))
+  ];
+  if(deductionRows.length||num(r.invoiceRefundUSD)>0){
+    $("dcReviewTotals").innerHTML+=`<hr><strong>Gross collection:</strong> ${money(r.grossExpectedUSD,"USD")}<br>
+      <strong>Invoice refund deductions:</strong> −${money(r.invoiceRefundUSD,"USD")}<br>
+      <strong>Customer balance refunds:</strong> −${money(r.customerRefundUSD,"USD")} equiv.<br>
+      <strong>Expenses paid by salesman:</strong> −${money(r.expenseDeductionUSD,"USD")} equiv.<br>
+      <strong>Net expected handover:</strong> ${money(r.expectedUSD,"USD")}`+
+      deductionRows.map(x=>`<div class="dc-info-row"><span>${esc(adminDateShown(x.date))} · ${esc(x.id)} · ${esc(x.label)}${x.sources?" · "+esc(x.sources):""}</span><strong>−${nativeAmount(x.amount,x.currency)}</strong></div>`).join("");
+  }
+  $("dcInfoSalesman").textContent=first.salesperson||r.salesman||"-";
+  $("dcReviewInfo").textContent=`${r.requestId} · ${first.salesperson||r.salesman||"-"} · ${r.invoiceCount} Cash invoices`;
+
   $("dcBankReview").innerHTML=`
     <div class="dc-info-row"><span>Close Method</span><strong>${esc(r.closeMethod||"-")}</strong></div>
     <div class="dc-info-row"><span>Closing Exchange Rate</span><strong>${num(r.closingRate).toLocaleString()}</strong></div>
