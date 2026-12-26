@@ -58,6 +58,7 @@ td button{padding:7px 10px;background:#dbe8f5;color:#184877}.check{width:18px;he
   </div>
 
   <p id="message" role="status"></p>
+  <div id="pageStatus" role="status" aria-live="polite"></div>
   <div class="table-wrap">
     <table>
       <thead>
@@ -78,6 +79,7 @@ td button{padding:7px 10px;background:#dbe8f5;color:#184877}.check{width:18px;he
       <tbody id="rows"><tr><td colspan="11">Loading…</td></tr></tbody>
     </table>
   </div>
+  <button id="loadMore" class="secondary" hidden>Load more transactions</button>
 </section>
 </main>
 
@@ -98,7 +100,8 @@ td button{padding:7px 10px;background:#dbe8f5;color:#184877}.check{width:18px;he
 'use strict';
 const $=id=>document.getElementById(id),api=window.BBAdminWorkAdapter;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let data=[],filtered=[],selected=new Set();
+let data=[],filtered=[],selected=new Set(),selectedRecords=new Map();
+let total=0,counts={available:0,used:0},generation=0,loading=false,timer;
 const money=(n,c)=>c+' '+Number(n).toLocaleString(undefined,{minimumFractionDigits:c==='USD'?2:0,maximumFractionDigits:c==='USD'?2:0});
 const dateText=v=>{
  if(!v)return '—';
@@ -128,9 +131,12 @@ function syncSelection(){
  $('selectAll').indeterminate=selectedVisible>0&&selectedVisible<visibleIds.length;
 }
 function render(){
- const q=$('search').value.toLowerCase().trim(),status=$('status').value;
- for(const key of ['AVAILABLE','USED'])$(key.toLowerCase()).textContent=data.filter(t=>t.status===key).length;
- filtered=data.filter(t=>(!status||t.status===status)&&(!q||[t.customer_name,t.customer_id,t.transaction_id,t.bank_name,t.used_payment_id,t.received_date].some(s=>String(s??'').toLowerCase().includes(q))));
+ $('available').textContent=counts.available;
+ $('used').textContent=counts.used;
+ filtered=data.slice(); // Server searches the entire authorized register before pagination.
+ $('pageStatus').textContent=(loading?'Loading… · ':'')+data.length+' of '+total+' matching transactions';
+ $('loadMore').hidden=data.length>=total||loading;
+ $('loadMore').disabled=loading;
  $('rows').innerHTML=filtered.map(t=>{
   const eq=equivalent(t);
   return '<tr>'+
@@ -149,7 +155,7 @@ function render(){
  }).join('')||'<tr><td colspan="11">No matching transactions.</td></tr>';
 
  $('rows').querySelectorAll('[data-select]').forEach(box=>box.onchange=()=>{
-   if(box.checked)selected.add(box.dataset.select);else selected.delete(box.dataset.select);
+   if(box.checked){selected.add(box.dataset.select);selectedRecords.set(box.dataset.select,data.find(t=>t.transaction_id===box.dataset.select));}else{selected.delete(box.dataset.select);selectedRecords.delete(box.dataset.select);}
    syncSelection();
  });
  $('rows').querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{
@@ -159,7 +165,7 @@ function render(){
    try{
      b.disabled=true;
      await api.rpc('bb_bank_cancel_invoice_tx',{p_transaction_id:b.dataset.cancel});
-     selected.delete(b.dataset.cancel);
+     selected.delete(b.dataset.cancel);selectedRecords.delete(b.dataset.cancel);
      $('message').textContent='Unused verification cancelled and preserved in cancellation history. Admin may re-register its ID only if it has no financial usage.';
      await refresh();
    }catch(e){$('message').textContent=e.message;b.disabled=false}
@@ -167,7 +173,7 @@ function render(){
  syncSelection();
 }
 function selectedRows(){
- return data.filter(x=>selected.has(x.transaction_id))
+ return [...selectedRecords.values()].filter(x=>x&&selected.has(x.transaction_id))
    .sort((a,b)=>String(a.received_date||'').localeCompare(String(b.received_date||''))||String(a.transaction_id).localeCompare(String(b.transaction_id),undefined,{numeric:true}));
 }
 function buildSummary(){
@@ -198,26 +204,52 @@ function summaryText(){
      (x.customerName||x.customerId)+' '+money(x.amount,t.currency)).join('; '):'');}))
   .join('\n');
 }
-async function refresh(){
+async function fetchPage(g,reset){
+ if(g!==generation)return;
+ loading=true;
+ render();
  try{
-   data=await api.rpc('bb_bank_invoice_register_list_v4');
-   if(!Array.isArray(data))throw Error('History unavailable');
-   selected=new Set([...selected].filter(id=>data.some(x=>x.transaction_id===id)));
+   const status=$('status').value,search=$('search').value.trim();
+   const pageSize=status==='AVAILABLE'?200:30;
+   let offset=reset?0:data.length;
+   do{
+     const result=await api.rpc('bb_bank_invoice_register_page_v5',{p_search:search,p_status:status,p_offset:offset,p_limit:pageSize});
+     if(g!==generation)return;
+     if(!result||!Array.isArray(result.rows)||!Number.isFinite(Number(result.total)))throw Error('History unavailable');
+     total=Number(result.total);counts={available:Number(result.available),used:Number(result.used)};
+     const byId=new Map(data.map(t=>[t.transaction_id,t]));
+     result.rows.forEach(t=>{byId.set(t.transaction_id,t);if(selected.has(t.transaction_id))selectedRecords.set(t.transaction_id,t);});
+     data=[...byId.values()];offset+=result.rows.length;
+     render();
+     if(!result.rows.length)break;
+   }while(status==='AVAILABLE'&&offset<total);
    $('message').textContent='';$('message').className='';
-   render();
  }catch(e){
+   if(g!==generation)return;
    $('message').textContent=e.message;$('message').className='error';
-   $('rows').innerHTML='<tr><td colspan="11">Could not load history.</td></tr>';
+   if(!data.length)$('rows').innerHTML='<tr><td colspan="11">Could not load history.</td></tr>';
+ }finally{
+   if(g===generation){loading=false;render();}
  }
 }
-$('search').addEventListener('input',render);
-$('status').addEventListener('change',render);
+function startSearch(wait=0,clear=false){
+ clearTimeout(timer);const g=++generation;
+ data=[];total=0;loading=true;
+ if(clear){selected.clear();selectedRecords.clear();}
+ render();
+ if(wait)timer=setTimeout(()=>fetchPage(g,true),wait);
+ else return fetchPage(g,true);
+}
+async function refresh(){return startSearch(0,true);}
+$('search').addEventListener('input',()=>startSearch(250));
+$('status').addEventListener('change',()=>startSearch());
 $('refresh').onclick=refresh;
+$('loadMore').onclick=()=>{if(!loading&&data.length<total)fetchPage(generation,false)};
 $('selectAll').onchange=()=>{
- filtered.forEach(t=>{if($('selectAll').checked)selected.add(t.transaction_id);else selected.delete(t.transaction_id)});
+ filtered.forEach(t=>{if($('selectAll').checked){selected.add(t.transaction_id);selectedRecords.set(t.transaction_id,t)}else{selected.delete(t.transaction_id);selectedRecords.delete(t.transaction_id)}});
  render();
 };
-$('clearSelected').onclick=()=>{selected.clear();render()};
+$('clearSelected').onclick=()=>{selected.clear();selectedRecords.clear();render()};
 $('summaryBtn').onclick=buildSummary;
 $('closeSummary').onclick=()=>{$('summaryModal').hidden=true};
 $('summaryModal').onclick=e=>{if(e.target===$('summaryModal'))$('summaryModal').hidden=true};
