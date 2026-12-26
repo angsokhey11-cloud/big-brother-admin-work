@@ -130,6 +130,12 @@ function syncSelection(){
  $('selectAll').checked=visibleIds.length>0&&selectedVisible===visibleIds.length;
  $('selectAll').indeterminate=selectedVisible>0&&selectedVisible<visibleIds.length;
 }
+let walletInfo={groups:[],receipts:{}};
+function walletLabel(t){
+ const g=walletInfo.groups.find(x=>x.members.includes(t.customer_id));
+ if(!g||t.status!=='AVAILABLE')return '';
+ return walletInfo.receipts[t.transaction_id]?'<div>Shared · '+esc(g.name)+'</div>':'<button data-wallet="'+esc(t.transaction_id)+'">Share with '+esc(g.name)+'</button>';
+}
 function render(){
  $('available').textContent=counts.available;
  $('used').textContent=counts.used;
@@ -150,10 +156,15 @@ function render(){
    '<td class="'+esc(t.status)+'"><strong>'+esc(t.status)+'</strong></td>'+
    '<td>'+esc(t.used_payment_id||'—')+'</td>'+
    '<td>'+esc(dateTime(t.created_at))+'</td>'+
-   '<td>'+(t.status==='AVAILABLE'?'<button data-cancel="'+esc(t.transaction_id)+'">Cancel</button>':'—')+'</td>'+
+   '<td>'+walletLabel(t)+(t.status==='AVAILABLE'?'<button data-cancel="'+esc(t.transaction_id)+'">Cancel</button>':'—')+'</td>'+
   '</tr>';
  }).join('')||'<tr><td colspan="11">No matching transactions.</td></tr>';
 
+ $('rows').querySelectorAll('[data-wallet]').forEach(b=>b.onclick=async()=>{
+ const t=data.find(x=>x.transaction_id===b.dataset.wallet),g=walletInfo.groups.find(x=>x.members.includes(t.customer_id));
+ if(!confirm('Share remaining funds from '+t.transaction_id+' with '+g.name+' ('+g.members.join(', ')+')?'))return;
+ b.disabled=true;try{await api.rpc('bb_wallet_admin',{p:{op:'share',gid:g.id,customer:t.customer_id,tid:t.transaction_id}});await refresh()}catch(e){alert(e.message);b.disabled=false}
+ });
  $('rows').querySelectorAll('[data-select]').forEach(box=>box.onchange=()=>{
    if(box.checked){selected.add(box.dataset.select);selectedRecords.set(box.dataset.select,data.find(t=>t.transaction_id===box.dataset.select));}else{selected.delete(box.dataset.select);selectedRecords.delete(box.dataset.select);}
    syncSelection();
@@ -240,7 +251,7 @@ function startSearch(wait=0,clear=false){
  if(wait)timer=setTimeout(()=>fetchPage(g,true),wait);
  else return fetchPage(g,true);
 }
-async function refresh(){return startSearch(0,true);}
+async function refresh(){try{walletInfo=await api.rpc('bb_wallet_admin',{p:{op:'list'}})}catch(e){$('message').textContent=e.message}return startSearch(0,true);}
 $('search').addEventListener('input',()=>startSearch(250));
 $('status').addEventListener('change',()=>startSearch());
 $('refresh').onclick=refresh;

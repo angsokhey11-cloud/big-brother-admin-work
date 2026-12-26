@@ -11,7 +11,7 @@
 <div><label for="currency">Currency</label><select id="currency"><option value="USD">USD</option><option value="KHR">KHR</option></select></div>
 <div><label for="bank">Payer / account holder identity</label><select id="bank"><option value="">Select registered payer identity</option></select><div id="bankHint" class="identity-note">Choose a customer first.</div></div>
 <div><label for="invoiceCurrency">Invoice currency</label><select id="invoiceCurrency"><option value="USD">USD</option><option value="KHR">KHR</option></select></div>
-<div id="rateWrap" style="display:none"><label for="rate">Admin-approved exchange rate (KHR per USD)</label><input id="rate" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 4050"></div>
+<div id="walletBox" hidden><label>Wallet destination</label><select id="wallet"></select></div><div id="rateWrap" style="display:none"><label for="rate">Admin-approved exchange rate (KHR per USD)</label><input id="rate" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 4050"></div>
 <div style="grid-column:1/-1;background:#f2f7fd;border-radius:10px;padding:12px"><span style="font-size:12px;color:#60748b">Payment equivalent</span><div id="equivalent" style="font-size:22px;font-weight:900;margin-top:4px">—</div></div></div>
 <div id="bbBankReuseNotice" hidden role="status" style="margin-top:13px;border:1px solid #c2d7ea;background:#f3f9ff;color:#1d5080;padding:11px 12px;border-radius:10px;font-size:12px;line-height:1.55"></div>
 <section id="outletSplit" hidden style="margin-top:16px;border:1px solid #c2d7ea;background:#f3f9ff;border-radius:10px;padding:14px">
@@ -54,7 +54,15 @@ function bankFmt(v){return $('currency').value+' '+(v/unitFactor()).toLocaleStri
 function shareInputs(){return Array.from($('splitRows').querySelectorAll('input[data-outlet]'));}
 function shareTotal(){const vals=shareInputs().map(x=>minor(x.value));return vals.every(Number.isFinite)?vals.reduce((a,b)=>a+b,0):NaN;}
 function renderTotals(){const n=minor($('amount').value),used=shareTotal();$('splitTotal').textContent=Number.isFinite(n)&&Number.isFinite(used)?'Allocated: '+bankFmt(used)+' · Remaining: '+(n<used?'-':'')+bankFmt(Math.abs(n-used)):'Enter valid amounts in bank currency.';}
+let walletGroups=[];
+function walletOptions(){
+ const id=selectedCustomer()?.customer_id,g=walletGroups.find(x=>x.members.includes(id)),s=$('wallet');
+ if(s.dataset.customer!==id){s.dataset.customer=id||'';s.replaceChildren();if(g)s.add(new Option('Shared · '+g.name,g.id));s.add(new Option('Individual outlet',''));s.add(new Option('Manual split','split'))}
+ $('walletBox').hidden=!g&&outletRows.length<2;
+}
+$('wallet').onchange=()=>renderOutlets();
 function renderOutlets(reset=true){
+ walletOptions();if($('wallet').value!=='split'){$('outletSplit').hidden=true;$('splitRows').replaceChildren();return;}
  const p=$('outletSplit');
  if(outletRows.length<2){p.hidden=!outletLoading&&!outletError;$('splitRows').replaceChildren();$('splitSuggest').hidden=true;$('splitTotal').textContent='';return;}
  p.hidden=false;$('splitSuggest').hidden=false;
@@ -201,7 +209,7 @@ async function ensureCustomerIdentity(){
 async function init(){
  try{
   await adapter.ensureSession();
-  customers=await adapter.rpc('bb_bank_register_customers');
+  walletGroups=(await adapter.rpc('bb_wallet_admin',{p:{op:'list'}})).groups;customers=await adapter.rpc('bb_bank_register_customers');
   if(!Array.isArray(customers))throw Error('Cannot load authorized customer list');
   $('customerOptions').innerHTML=customers.map(c=>'<option value="'+esc(customerLabel(c))+'"></option>').join('');
   await refreshIdentities();
@@ -218,7 +226,7 @@ function updateEquivalent(){
 }
 ['amount','currency','invoiceCurrency','rate'].forEach(id=>$(id).addEventListener('input',updateEquivalent));
 $('customer').addEventListener('change',()=>{lastIdentityPromptCustomer='';updateBankChoices(true)});
-$('customer').addEventListener('input',()=>{clearTimeout(window.__bbBankCustomerTimer);window.__bbBankCustomerTimer=setTimeout(()=>{if(selectedCustomer()){lastIdentityPromptCustomer='';updateBankChoices(true)}else updateBankChoices(false)},180)});
+$('customer').addEventListener('input',()=>{walletOptions();clearTimeout(window.__bbBankCustomerTimer);window.__bbBankCustomerTimer=setTimeout(()=>{if(selectedCustomer()){lastIdentityPromptCustomer='';updateBankChoices(true)}else updateBankChoices(false)},180)});
 $('identityCancel').onclick=closeIdentityModal;
 $('identityModal').onclick=e=>{if(e.target===$('identityModal'))closeIdentityModal()};
 $('identitySave').onclick=async()=>{
@@ -263,7 +271,7 @@ $('verify').onclick=async()=>{
  const expected=minor(amount);
  if(!Number.isFinite(expected)||expected<=0)return msg('Use valid bank-currency precision.',true);
  let shares=[];
- if(outletRows.length>1){
+ if($('wallet').value==='split'&&outletRows.length>1){
   if(shareTotal()!==expected)return msg('Allocate the full bank receipt to the linked outlets.',true);
   shares=shareInputs().map(x=>({customerId:x.dataset.outlet,amount:minor(x.value)/unitFactor()})).filter(x=>x.amount>0);
  }
@@ -275,7 +283,7 @@ $('verify').onclick=async()=>{
   identityId=Number(match.identity_id);
  }
  const args={p_customer_id:target.customer_id,p_transaction_id:id,p_amount:amount,p_currency:currency,p_invoice_currency:invoiceCurrency,p_exchange_rate:rate,p_received_date:receivedDate,p_payer_identity_id:identityId,p_bank_name:null};
- const split=shares.length>1;
+ const split=shares.length>1;const gid=$('wallet').value==='split'?'':$('wallet').value;
  const snapshot=JSON.stringify([id,amount,currency,invoiceCurrency,rate,receivedDate,currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]);
  let idInfo;
  try{
@@ -290,10 +298,11 @@ $('verify').onclick=async()=>{
  const correctionNotice=wasCancelled
    ?'\n\nPREVIOUSLY CANCELLED ID (never used). Confirm the actual bank statement amount and received date before approving. This re-registration will be audited.'+previousLine:'';
  const registerMessage='I confirmed this transfer in my bank account:\n'+id+'\n'+customerLabel(target)+'\nPayer: '+$('bank').value+'\nReceived: '+receivedDate+'\n'+currency+' '+amount+'\nInvoice currency: '+invoiceCurrency+'\nExchange rate: '+rate+correctionNotice+(shares.length?'\nOutlet allocations:\n'+shares.map(x=>(outletRows.find(r=>r.customerId===x.customerId)?.name||x.customerId)+' — '+currency+' '+x.amount).join('\n'):'')+'\n\nRegister for staff Invoice Generator?';
- const registerOk=window.bbConfirm?await window.bbConfirm(registerMessage,{title:'Register Verified Payment',okText:'Register Payment',cancelText:'Cancel'}):confirm(registerMessage);
+ const destination=gid?'Shared · '+walletGroups.find(x=>x.id===gid).name:split?'Split':'Individual';
+ const registerOk=window.bbConfirm?await window.bbConfirm(destination+'\n'+registerMessage,{title:'Register Verified Payment',okText:'Register Payment',cancelText:'Cancel'}):confirm(destination+'\n'+registerMessage);
  if(!registerOk)return;
- if(snapshot!==JSON.stringify([$('transaction').value.trim().toUpperCase(),Number($('amount').value),$('currency').value,$('invoiceCurrency').value,$('currency').value===$('invoiceCurrency').value?1:Number($('rate').value),$('receivedDate').value,currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]))return msg('Form changed during confirmation. Review and retry.',true);
- const registered=await adapter.rpc(split?'bb_bank_verify_split_v1':'bb_bank_register_invoice_tx_v4',split?{...args,p_shares:shares}:args);
+ if(gid!==($('wallet').value==='split'?'':$('wallet').value)||snapshot!==JSON.stringify([$('transaction').value.trim().toUpperCase(),Number($('amount').value),$('currency').value,$('invoiceCurrency').value,$('currency').value===$('invoiceCurrency').value?1:Number($('rate').value),$('receivedDate').value,currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]))return msg('Form changed during confirmation. Review and retry.',true);
+ const registered=gid?await adapter.rpc('bb_wallet_admin',{p:{op:'register',customer:c.customer_id,gid,args}}):await adapter.rpc(split?'bb_bank_verify_split_v1':'bb_bank_register_invoice_tx_v4',split?{...args,p_shares:shares}:args);
  if(registered?.success!==true)throw Error('Registration result not confirmed. Check transaction history before retrying.');
  msg('Verified receipt registered once '+(split?'and allocated to '+shares.length+' outlets.':'for '+target.customer_name+'.'));
  shareInputs().forEach(x=>x.value='0');
