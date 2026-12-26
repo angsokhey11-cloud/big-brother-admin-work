@@ -30,7 +30,12 @@ td button{padding:7px 10px;background:#dbe8f5;color:#184877}.check{width:18px;he
 @media(max-width:650px){.wrap{padding:11px}.card{padding:13px}.summary{gap:6px}.summary strong{font-size:19px}.filters>*{width:100%}.sheet{padding:14px}.sheet-head{display:block}.sheet .meta{text-align:left;margin-top:8px}}
 @media print{body>*{display:none!important}#summaryModal{display:block!important;position:static!important;background:#fff!important;padding:0!important}#summaryModal .modal-card{width:auto!important;max-height:none!important;overflow:visible!important;background:#fff!important;padding:0!important}.modal-actions{display:none!important}.sheet{box-shadow:none!important;border-radius:0!important}}
 </style>
-<script src="https://angsokhey11-cloud.github.io/big-brother-dashboard/bb-system-dialog-v1.js?v=20261005-dialog2"></script></head>
+<script src="https://angsokhey11-cloud.github.io/big-brother-dashboard/bb-system-dialog-v1.js?v=20261005-dialog2"></script><style>
+.wrap{max-width:none;padding:14px}input[type=checkbox].check{width:17px!important;height:17px!important;min-height:0!important;min-width:0!important;padding:0;margin:0 6px;accent-color:#194f7d}#rows td{padding:8px 6px;font-size:13px;vertical-align:middle}#rows td:nth-child(8){text-align:center}#rows small{display:block;color:#536e85;font-size:11px}#rows .bb-allocate-trigger{display:none!important}
+#rows button,.filters button,.filters select,.filters input,button{font-size:13px;min-height:35px;padding:7px 10px;border-radius:8px}
+#actions{border:0;border-radius:12px;color:#173957;max-width:94vw;width:355px;padding:20px}#actions button{display:block;width:100%;margin-top:7px;text-align:left}#actions::backdrop{background:#17395766}#actions pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 Arial}
+@media(max-width:720px){.wrap{padding:6px}.card{padding:9px;margin:6px 0}.filters{gap:5px;margin:9px 0}#rows td{font-size:12px}#rows td:nth-child(3),.table-wrap th:nth-child(3){position:sticky;left:0;background:#f5f9fc;max-width:145px;white-space:normal;z-index:1;overflow-wrap:anywhere}.summary strong{font-size:18px}}
+</style></head>
 <body>
 <main class="wrap">
 <a href="bank-register.html">← Bank Register</a>
@@ -45,7 +50,7 @@ td button{padding:7px 10px;background:#dbe8f5;color:#184877}.check{width:18px;he
 <section class="card">
   <div class="filters">
     <input id="search" placeholder="Search customer, transaction ID or bank" autocomplete="off">
-    <select id="status"><option value="">All statuses</option><option value="AVAILABLE">Available</option><option value="USED">Used</option></select>
+    <select id="walletType"><option value="">All wallets</option><option>Individual</option><option>Group</option><option>Allocated</option></select><select id="status"><option value="">All statuses</option><option value="AVAILABLE">Available</option><option value="USED">Used</option></select>
     <button id="refresh">Refresh</button>
     <a href="bank-register.html" class="link">+ Register Payment</a>
   </div>
@@ -53,7 +58,7 @@ td button{padding:7px 10px;background:#dbe8f5;color:#184877}.check{width:18px;he
   <div class="selection-bar">
     <label><input id="selectAll" class="check" type="checkbox"> Select all shown</label>
     <strong id="selectedCount">0 selected</strong>
-    <button id="summaryBtn" class="green" disabled>🧾 Summary Selected</button>
+    <button id="shareMany" disabled>Share selected</button><button id="summaryBtn" class="green" disabled>Summary Selected</button>
     <button id="clearSelected" class="secondary" disabled>Clear Selection</button>
   </div>
 
@@ -65,11 +70,11 @@ td button{padding:7px 10px;background:#dbe8f5;color:#184877}.check{width:18px;he
         <tr>
           <th></th>
           <th>Received Date</th>
-          <th>Customer</th>
+          <th>Customer / Wallet</th>
           <th>Transaction ID</th>
           <th>Actual bank payment</th>
           <th>Invoice equivalent</th>
-          <th>Bank</th>
+          <th>Bank / Payer</th>
           <th>Status</th>
           <th>Payment ID</th>
           <th>Registered</th>
@@ -122,7 +127,7 @@ function equivalent(t){
 }
 function syncSelection(){
  const count=selected.size;
- $('selectedCount').textContent=count+' selected';
+ $('shareMany').disabled=!count; $('selectedCount').textContent=count+' selected';
  $('summaryBtn').disabled=count===0;
  $('clearSelected').disabled=count===0;
  const visibleIds=filtered.map(x=>x.transaction_id);
@@ -131,10 +136,27 @@ function syncSelection(){
  $('selectAll').indeterminate=selectedVisible>0&&selectedVisible<visibleIds.length;
 }
 let walletInfo={groups:[],receipts:{}};
-function walletLabel(t){
- const g=walletInfo.groups.find(x=>x.members.includes(t.customer_id));
- if(!g||t.status!=='AVAILABLE')return '';
- return walletInfo.receipts[t.transaction_id]?'<div>Shared · '+esc(g.name)+'</div>':'<button data-wallet="'+esc(t.transaction_id)+'">Share with '+esc(g.name)+'</button>';
+
+$('walletType').onchange=()=>startSearch();
+async function shareRows(rows){
+ const g=walletInfo.groups.find(g=>rows.length&&rows.every(t=>t.wallet_type==='Individual'&&t.remaining>0&&g.members.includes(t.customer_id)));
+ if(!g)return alert('Select available individual receipts belonging to one group.');
+ const total=c=>money(rows.reduce((s,r)=>s+(r.currency===c?Number(r.remaining):0),0),c);
+ if(!confirm('Share '+rows.length+' receipts with '+g.name+'?\n'+total('USD')+' · '+total('KHR')+'\n'+rows.map(r=>r.transaction_id).join(', ')))return;
+ try{await api.rpc('bb_wallet_manage',{p:{op:'bulk',gid:g.id,rows:rows.map(t=>({tid:t.transaction_id,customer:t.customer_id,currency:t.currency,remaining:t.remaining}))}});await refresh()}catch(e){alert(e.message)}
+}
+$('shareMany').onclick=()=>shareRows(selectedRows());
+function actions(b){
+ const t=data.find(t=>t.transaction_id===b.dataset.action),tr=b.closest('tr'),d=document.createElement('dialog');d.id='actions';document.body.append(d);
+ d.onclose=()=>d.remove();const content=document.createElement('pre');
+ content.textContent=[t.customer_name,t.group_name||t.wallet_type,t.transaction_id,dateText(t.received_date),t.bank_name,t.payer_name,'Original '+money(t.amount,t.currency),'Remaining '+money(t.remaining,t.currency),t.used_payment_id].filter(Boolean).join('\n');d.append(content);
+ function action(title,fn){const k=document.createElement('button');k.textContent=title;k.onclick=()=>{d.close();fn()};d.append(k)}
+ if(t.status==='AVAILABLE'){
+ if(t.wallet_type==='Individual'&&walletInfo.groups.some(g=>g.members.includes(t.customer_id)))action('Share to group wallet',()=>shareRows([t]));
+ const alloc=tr.querySelector('.bb-allocate-trigger');if(alloc&&!t.gid)action('Allocate outlets',()=>alloc.click());
+ if(t.remaining===t.amount)action('Cancel registration',()=>tr.querySelector('[data-cancel]').click())
+ }
+ action('Close',()=>{});d.showModal()
 }
 function render(){
  $('available').textContent=counts.available;
@@ -143,28 +165,24 @@ function render(){
  $('pageStatus').textContent=(loading?'Loading… · ':'')+data.length+' of '+total+' matching transactions';
  $('loadMore').hidden=data.length>=total||loading;
  $('loadMore').disabled=loading;
- $('rows').innerHTML=filtered.map(t=>{
+ $('rows').innerHTML=filtered.map((t,k)=>{
   const eq=equivalent(t);
   return '<tr>'+
-   '<td><input class="check rowcheck" type="checkbox" data-select="'+esc(t.transaction_id)+'" '+(selected.has(t.transaction_id)?'checked':'')+'></td>'+
+   '<td>'+(k+1)+' <input class="check rowcheck" type="checkbox" data-select="'+esc(t.transaction_id)+'" '+(selected.has(t.transaction_id)?'checked':'')+'></td>'+
    '<td><strong>'+esc(dateText(t.received_date))+'</strong></td>'+
-   '<td>'+esc(t.customer_name||t.customer_id)+'</td>'+
+   '<td>'+esc(t.customer_name||t.customer_id)+'<small>'+esc(t.group_name||t.wallet_type)+'</small></td>'+
    '<td><strong>'+esc(t.transaction_id)+'</strong></td>'+
    '<td>'+esc(money(t.amount,t.currency))+'</td>'+
    '<td>'+esc(money(eq.amount,eq.currency))+(eq.currency===t.currency?'':'<br><small class="muted">Rate: '+esc(eq.rate)+'</small>')+'</td>'+
-   '<td>'+esc(t.payer_name||'—')+'</td>'+
+   '<td>'+esc(t.bank_name||'—')+'<small>'+esc(t.payer_name||'—')+'</small></td>'+
    '<td class="'+esc(t.status)+'"><strong>'+esc(t.status)+'</strong></td>'+
    '<td>'+esc(t.used_payment_id||'—')+'</td>'+
    '<td>'+esc(dateTime(t.created_at))+'</td>'+
-   '<td>'+walletLabel(t)+(t.status==='AVAILABLE'?'<button data-cancel="'+esc(t.transaction_id)+'">Cancel</button>':'—')+'</td>'+
+   '<td><button title="Transaction actions" data-action="'+esc(t.transaction_id)+'">•••</button>'+(t.status==='AVAILABLE'?'<button hidden style="display:none" data-cancel="'+esc(t.transaction_id)+'">Cancel</button>':'—')+'</td>'+
   '</tr>';
  }).join('')||'<tr><td colspan="11">No matching transactions.</td></tr>';
 
- $('rows').querySelectorAll('[data-wallet]').forEach(b=>b.onclick=async()=>{
- const t=data.find(x=>x.transaction_id===b.dataset.wallet),g=walletInfo.groups.find(x=>x.members.includes(t.customer_id));
- if(!confirm('Share remaining funds from '+t.transaction_id+' with '+g.name+' ('+g.members.join(', ')+')?'))return;
- b.disabled=true;try{await api.rpc('bb_wallet_admin',{p:{op:'share',gid:g.id,customer:t.customer_id,tid:t.transaction_id}});await refresh()}catch(e){alert(e.message);b.disabled=false}
- });
+ $('rows').querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions(b));
  $('rows').querySelectorAll('[data-select]').forEach(box=>box.onchange=()=>{
    if(box.checked){selected.add(box.dataset.select);selectedRecords.set(box.dataset.select,data.find(t=>t.transaction_id===box.dataset.select));}else{selected.delete(box.dataset.select);selectedRecords.delete(box.dataset.select);}
    syncSelection();
@@ -224,7 +242,7 @@ async function fetchPage(g,reset){
    const pageSize=status==='AVAILABLE'?200:30;
    let offset=reset?0:data.length;
    do{
-     const result=await api.rpc('bb_bank_invoice_register_page_v5',{p_search:search,p_status:status,p_offset:offset,p_limit:pageSize});
+     const result=await api.rpc('bb_bank_register_wallet_page',{p_type:$('walletType').value,p_search:search,p_status:status,p_offset:offset,p_limit:pageSize});
      if(g!==generation)return;
      if(!result||!Array.isArray(result.rows)||!Number.isFinite(Number(result.total)))throw Error('History unavailable');
      total=Number(result.total);counts={available:Number(result.available),used:Number(result.used)};
