@@ -57,7 +57,7 @@ function renderTotals(){const n=minor($('amount').value),used=shareTotal();$('sp
 let walletGroups=[];
 function walletOptions(){
  const id=selectedCustomer()?.customer_id,g=walletGroups.find(x=>x.members.includes(id)),s=$('wallet');
- if(s.dataset.customer!==id){s.dataset.customer=id||'';s.replaceChildren();if(g)s.add(new Option('Shared · '+g.name,g.id));s.add(new Option('Individual outlet',''));s.add(new Option('Manual split','split'))}
+ if(s.dataset.customer!==id){s.dataset.customer=id||'';s.replaceChildren();if(g){s.add(new Option('Shared · '+g.name,g.id));}else{s.add(new Option('Individual outlet',''));s.add(new Option('Manual split','split'))}}
  $('walletBox').hidden=!g&&outletRows.length<2;
 }
 $('wallet').onchange=()=>renderOutlets();
