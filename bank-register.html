@@ -9,6 +9,7 @@
 <div><label for="amount">Verified amount</label><input id="amount" inputmode="decimal" type="number" min=".0001" step="any" placeholder="0.00"></div>
 <div><label for="receivedDate">Received date</label><input id="receivedDate" type="date"></div>
 <div><label for="currency">Currency</label><select id="currency"><option value="USD">USD</option><option value="KHR">KHR</option></select></div>
+<div><label for="bankName">Bank Name (required)</label><select id="bankName" required><option value="">Select receiving bank / channel</option><option value="ABA PAY">ABA PAY</option><option value="ABA KHQR">ABA KHQR</option><option value="ABA">ABA</option><option value="ACLEDA">ACLEDA</option><option value="Canadia KHQR">Canadia KHQR</option><option value="KHQR">KHQR</option></select></div>
 <div><label for="bank">Payer / account holder identity</label><select id="bank"><option value="">Select registered payer identity</option></select><div id="bankHint" class="identity-note">Choose a customer first.</div></div>
 <div><label for="invoiceCurrency">Invoice currency</label><select id="invoiceCurrency"><option value="USD">USD</option><option value="KHR">KHR</option></select></div>
 <div id="walletBox" hidden><label>Wallet destination</label><select id="wallet"></select></div><div id="rateWrap" style="display:none"><label for="rate">Admin-approved exchange rate (KHR per USD)</label><input id="rate" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 4050"></div>
@@ -48,6 +49,7 @@ let identityBusy=false;
 let outletRows=[],outletKey=0,outletSeq=0,outletLoading=false,outletError=false;
 const payerKey=x=>String(x||'').toLowerCase().replace(/[.,\-_]+/g,' ').replace(/\s+/g,' ').trim();
 const currentIdentity=()=>Number($('bank').selectedOptions[0]?.dataset?.identity||0);
+const selectedBankName=()=>$('bankName').value.trim();
 const unitFactor=()=> $('currency').value==='KHR'?1:100;
 function minor(v){const n=Number(v),f=unitFactor();return Number.isFinite(n)&&n>=0&&Number.isSafeInteger(Math.round(n*f))&&Math.abs(n*f-Math.round(n*f))<0.000001?Math.round(n*f):NaN;}
 function bankFmt(v){return $('currency').value+' '+(v/unitFactor()).toLocaleString('en-US',{minimumFractionDigits:unitFactor()===100?2:0,maximumFractionDigits:unitFactor()===100?2:0});}
@@ -260,6 +262,8 @@ $('verify').onclick=async()=>{
  const c=customers.find(x=>customerLabel(x)===$('customer').value.trim());
  const id=$('transaction').value.trim().toUpperCase(),amount=Number($('amount').value),currency=$('currency').value,invoiceCurrency=$('invoiceCurrency').value,rate=currency===invoiceCurrency?1:Number($('rate').value),receivedDate=$('receivedDate').value;
  if(!c)return msg('Choose an exact customer from the list.',true);
+ const bankName=selectedBankName();
+ if(!bankName||!Array.from($('bankName').options).some(o=>o.value===bankName))return msg('Choose the actual receiving bank or payment channel.',true);
  if(!(await ensureCustomerIdentity()))return msg('Register this customer payment identity first.',true);
  if(!$('bank').value)return msg('Choose one of this customer\'s registered payer identities.',true);
  if(!id||!Number.isFinite(amount)||amount<=0)return msg('Enter a valid transaction ID and positive bank amount.',true);
@@ -282,9 +286,9 @@ $('verify').onclick=async()=>{
   if(!target||!match)return msg('Select the intended outlet and its registered payer first.',true);
   identityId=Number(match.identity_id);
  }
- const args={p_customer_id:target.customer_id,p_transaction_id:id,p_amount:amount,p_currency:currency,p_invoice_currency:invoiceCurrency,p_exchange_rate:rate,p_received_date:receivedDate,p_payer_identity_id:identityId,p_bank_name:null};
+ const args={p_customer_id:target.customer_id,p_transaction_id:id,p_amount:amount,p_currency:currency,p_invoice_currency:invoiceCurrency,p_exchange_rate:rate,p_received_date:receivedDate,p_payer_identity_id:identityId,p_bank_name:bankName};
  const split=shares.length>1;const gid=$('wallet').value==='split'?'':$('wallet').value;
- const snapshot=JSON.stringify([id,amount,currency,invoiceCurrency,rate,receivedDate,currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]);
+ const snapshot=JSON.stringify([id,amount,currency,invoiceCurrency,rate,receivedDate,bankName,currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]);
  let idInfo;
  try{
   idInfo=await inspectBankId(true);
@@ -297,16 +301,16 @@ $('verify').onclick=async()=>{
    ?'\nPrevious registered amount: '+idInfo.previousBankCurrency+' '+Number(idInfo.previousBankAmount).toFixed(2):'';
  const correctionNotice=wasCancelled
    ?'\n\nPREVIOUSLY CANCELLED ID (never used). Confirm the actual bank statement amount and received date before approving. This re-registration will be audited.'+previousLine:'';
- const registerMessage='I confirmed this transfer in my bank account:\n'+id+'\n'+customerLabel(target)+'\nPayer: '+$('bank').value+'\nReceived: '+receivedDate+'\n'+currency+' '+amount+'\nInvoice currency: '+invoiceCurrency+'\nExchange rate: '+rate+correctionNotice+(shares.length?'\nOutlet allocations:\n'+shares.map(x=>(outletRows.find(r=>r.customerId===x.customerId)?.name||x.customerId)+' — '+currency+' '+x.amount).join('\n'):'')+'\n\nRegister for staff Invoice Generator?';
+ const registerMessage='I confirmed this transfer in my bank account:\n'+id+'\n'+customerLabel(target)+'\nBank: '+bankName+'\nPayer: '+$('bank').value+'\nReceived: '+receivedDate+'\n'+currency+' '+amount+'\nInvoice currency: '+invoiceCurrency+'\nExchange rate: '+rate+correctionNotice+(shares.length?'\nOutlet allocations:\n'+shares.map(x=>(outletRows.find(r=>r.customerId===x.customerId)?.name||x.customerId)+' — '+currency+' '+x.amount).join('\n'):'')+'\n\nRegister for staff Invoice Generator?';
  const destination=gid?'Shared · '+walletGroups.find(x=>x.id===gid).name:split?'Split':'Individual';
  const registerOk=window.bbConfirm?await window.bbConfirm(destination+'\n'+registerMessage,{title:'Register Verified Payment',okText:'Register Payment',cancelText:'Cancel'}):confirm(destination+'\n'+registerMessage);
  if(!registerOk)return;
- if(gid!==($('wallet').value==='split'?'':$('wallet').value)||snapshot!==JSON.stringify([$('transaction').value.trim().toUpperCase(),Number($('amount').value),$('currency').value,$('invoiceCurrency').value,$('currency').value===$('invoiceCurrency').value?1:Number($('rate').value),$('receivedDate').value,currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]))return msg('Form changed during confirmation. Review and retry.',true);
+ if(gid!==($('wallet').value==='split'?'':$('wallet').value)||snapshot!==JSON.stringify([$('transaction').value.trim().toUpperCase(),Number($('amount').value),$('currency').value,$('invoiceCurrency').value,$('currency').value===$('invoiceCurrency').value?1:Number($('rate').value),$('receivedDate').value,selectedBankName(),currentIdentity(),selectedCustomer()?.customer_id,shareInputs().map(x=>[x.dataset.outlet,x.value])]))return msg('Form changed during confirmation. Review and retry.',true);
  const registered=gid?await adapter.rpc('bb_wallet_admin',{p:{op:'register',customer:c.customer_id,gid,args}}):await adapter.rpc(split?'bb_bank_verify_split_v1':'bb_bank_register_invoice_tx_v4',split?{...args,p_shares:shares}:args);
  if(registered?.success!==true)throw Error('Registration result not confirmed. Check transaction history before retrying.');
  msg('Verified receipt registered once '+(split?'and allocated to '+shares.length+' outlets.':'for '+target.customer_name+'.'));
  shareInputs().forEach(x=>x.value='0');
-  $('transaction').value='';$('amount').value='';previousIdCheck=null;previousIdCheckSeq++;showBankIdStatus(null);updateEquivalent();renderTotals();
+  $('transaction').value='';$('amount').value='';$('bankName').value='';previousIdCheck=null;previousIdCheckSeq++;showBankIdStatus(null);updateEquivalent();renderTotals();
  }catch(e){msg(e.message||String(e),true)}
  finally{busy=false;$('verify').disabled=false}
 };
