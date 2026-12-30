@@ -2,6 +2,7 @@
 <style>
 :root{font-family:Arial,"Noto Sans Khmer",sans-serif;color:#193a63;background:#eef4fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1060px;margin:auto;padding:20px}.card{background:white;border:1px solid #d5e1ee;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 3px 14px #1c4d780d}h1{font-size:25px;margin:0 0 7px}h2{font-size:18px;margin:0 0 15px}p{color:#60748b;font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{font-size:13px;font-weight:750;display:block;margin-bottom:5px}input,select{width:100%;min-height:43px;padding:10px;border:1px solid #afc4dd;border-radius:8px;background:#fff;font:inherit;font-size:15px}button{border:0;border-radius:8px;padding:12px 17px;background:#174979;color:white;font-weight:bold;cursor:pointer}button.secondary{background:#e7eff8;color:#224c7b}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:17px}.message{min-height:17px;color:#1f6a3a}.message.error{color:#bd3131}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:12px 9px;border-bottom:1px solid #e3ebf3;white-space:nowrap}.status{font-weight:bold}.status.AVAILABLE{color:#218149}.status.USED{color:#38699d}.status.CANCELLED{color:#858990}td button{padding:7px 10px;background:#dbe8f5;color:#184877}a{color:#215c98}.identity-note{font-size:12px;color:#60748b;margin-top:5px}.modal{position:fixed;inset:0;background:rgba(7,24,43,.65);display:grid;place-items:center;padding:16px;z-index:9999}.modal[hidden]{display:none}.modal-card{width:min(620px,96vw);background:#fff;border-radius:15px;padding:20px;box-shadow:0 24px 70px #0005}.modal-card h2{margin:0 0 7px}.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:10px}.card{padding:13px}h1{font-size:21px}}
 .reader{border:1px solid #cadbed;border-radius:12px;background:#f4f8fc;padding:14px;margin:0 0 18px}.reader-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:9px}.reader-title svg,.reader-action svg{width:17px;height:17px;flex:none}.reader textarea{display:block;width:100%;min-height:91px;resize:vertical;padding:10px;border:1px solid #afc4dd;border-radius:8px;background:White;font:inherit;font-size:14px;line-height:1.5}.reader-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px}.reader-action{display:inline-flex;align-items:center;justify-content:center;gap:7px}.reader-status{margin-top:10px;padding:10px 12px;border-radius:8px;background:#e7f3eb;color:#206848;font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.reader-status.warning{background:#fff7e9;color:#83531b}.reader-status[hidden]{display:none}@media(max-width:650px){.reader{padding:10px}.reader-action{width:100%}.reader-footer .identity-note{margin:0}}
+.customer-picker{position:relative}.customer-results{position:absolute;z-index:30;top:100%;left:0;right:0;margin-top:4px;border:1px solid #cadbed;border-radius:9px;background:#fff;box-shadow:0 8px 24px #193a6326;overflow:hidden}.customer-results[hidden]{display:none}.customer-list{max-height:min(320px,45vh);overflow:auto;overscroll-behavior:contain}.customer-result{display:block;text-align:left;width:100%;padding:10px 12px;border-radius:0;border-bottom:1px solid #e9eff5;background:#fff;color:#193a63;font:inherit;cursor:pointer}.customer-result:last-child{border-bottom:0}.customer-result:hover,.customer-result[aria-selected="true"]{background:#e8f2fc}.customer-result strong{display:block;font-size:14px}.customer-result small{display:block;color:#60748b;margin-top:3px;font-size:12px}.customer-empty{padding:13px;color:#60748b;font-size:13px}.customer-refresh{display:block;width:100%;background:#edf4fa!important;color:#174979!important;border-radius:0;border-top:1px solid #d5e1ee;padding:9px;font-size:12px}.payer-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:5px}.payer-actions .identity-note{margin:0}.payer-actions button{padding:3px 0;background:none;color:#215c98;font-size:12px;white-space:nowrap;text-decoration:underline}.payer-actions button[hidden]{display:none}@media(max-width:650px){.customer-list{max-height:42vh}.payer-actions{flex-wrap:wrap}}
 </style><script src="https://angsokhey11-cloud.github.io/big-brother-dashboard/bb-system-dialog-v1.js?v=20261005-dialog2"></script></head><body><main class="wrap">
 <h1>🔐 Verified Bank Register</h1><p>Register a bank transfer only after confirming it in your real bank account. Only registered, matching transactions can be used by staff in Invoice Generator. Admin receivable and deposit approvals remain unchanged.</p>
 <section class="card"><h2>Verify a transaction for Invoice Generator</h2>
@@ -9,13 +10,13 @@
 <textarea id="noticeText" rows="3" placeholder="Paste one original bank notification here…" autocomplete="off" spellcheck="false"></textarea>
 <div class="reader-footer"><span class="identity-note">Uses Sangha's bank notification formats. Review the filled details before registering.</span><button type="button" class="reader-action" id="readTransaction" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M8 9h8m-8 3h8m-8 3h5"/></svg>Read Transaction</button></div>
 <div id="noticeStatus" class="reader-status" role="status" hidden></div></div>
-<div class="grid"><div><label for="customer">Customer (required)</label><input id="customer" list="customerOptions" placeholder="Search customer name, ID or location" autocomplete="off"><datalist id="customerOptions"></datalist></div>
+<div class="grid"><div><label for="customer">Customer (required)</label><div class="customer-picker"><input id="customer" placeholder="Search customer name, ID or location" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="customerOptions"><div id="customerResults" class="customer-results" hidden><div id="customerOptions" class="customer-list" role="listbox" aria-label="Matching customers"></div><button id="customerRefresh" type="button" class="customer-refresh">Refresh customer list</button></div></div></div>
 <div><label for="transaction">Actual bank transaction ID</label><input id="transaction" maxlength="160" placeholder="Enter ID from bank statement" autocapitalize="characters" autocomplete="off"></div>
 <div><label for="amount">Verified amount</label><input id="amount" inputmode="decimal" type="number" min=".0001" step="any" placeholder="0.00"></div>
 <div><label for="receivedDate">Received date</label><input id="receivedDate" type="date"></div>
 <div><label for="currency">Currency</label><select id="currency"><option value="">Select currency</option><option value="USD" selected>USD</option><option value="KHR">KHR</option></select></div>
 <div><label for="bankName">Bank Name (required)</label><select id="bankName" required><option value="">Select receiving bank / channel</option><option value="ABA PAY">ABA PAY</option><option value="ABA KHQR">ABA KHQR</option><option value="ABA">ABA</option><option value="ACLEDA">ACLEDA</option><option value="Canadia KHQR">Canadia KHQR</option><option value="KHQR">KHQR</option></select></div>
-<div><label for="bank">Payer / account holder identity</label><select id="bank"><option value="">Select registered payer identity</option></select><div id="bankHint" class="identity-note">Choose a customer first.</div></div>
+<div><label for="bank">Payer / account holder identity</label><select id="bank"><option value="">Select registered payer identity</option></select><div class="payer-actions"><div id="bankHint" class="identity-note">Choose a customer first.</div><button type="button" id="addPayer" hidden>+ Register payer identity</button></div></div>
 <div><label for="invoiceCurrency">Invoice currency</label><select id="invoiceCurrency"><option value="">Select currency</option><option value="USD" selected>USD</option><option value="KHR">KHR</option></select></div>
 <div id="walletBox" hidden><label>Wallet destination</label><select id="wallet"></select></div><div id="rateWrap" style="display:none"><label for="rate">Admin-approved exchange rate (KHR per USD)</label><input id="rate" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 4050"></div>
 <div style="grid-column:1/-1;background:#f2f7fd;border-radius:10px;padding:12px"><span style="font-size:12px;color:#60748b">Payment equivalent</span><div id="equivalent" style="font-size:22px;font-weight:900;margin-top:4px">—</div></div></div>
@@ -52,6 +53,7 @@ let identities=[];
 let busy=false;
 let identityBusy=false;
 let lastReadText='';
+let lastParsedNotice=null,modalCustomerId='',modalSavedIdentity=null,customerMatches=[],customerActiveIndex=-1,customerRefreshBusy=false,customerSearchReady=false;
 let readerReady=false;
 // Read-only parser port from deployed Sangha bb-bank-assistant v112 (30-Dec-2026).
 const val=(x)=>String(x??"").trim();
@@ -331,6 +333,81 @@ $('transaction').addEventListener('input',()=>{
 $('transaction').addEventListener('blur',()=>void inspectBankId().catch(()=>{}));
 
 function selectedCustomer(){return customers.find(x=>customerLabel(x)===$('customer').value.trim())||null}
+const searchKey=x=>norm(x).replace(/[\u17b4\u17b5\u2060\u00ad]/g,'');
+const compactKey=x=>searchKey(x).replace(/\s+/g,'');
+function findCustomers(query){
+ const q=searchKey(query),compact=compactKey(query);
+ if(!q)return customers.slice();
+ const terms=q.split(' ').filter(Boolean);
+ return customers.map(c=>{
+   const name=searchKey(c.customer_name),id=searchKey(c.customer_id),loc=searchKey(c.location_code),full=searchKey(customerLabel(c));
+   const parts=[name,id,loc],squashed=compactKey(customerLabel(c));
+   const hit=parts.some(p=>p===q||compactKey(p)===compact)?0:parts.some(p=>p.startsWith(q)||compactKey(p).startsWith(compact))?1:(full.includes(q)||squashed.includes(compact)||terms.every(t=>full.includes(t)))?2:-1;
+   return {c,hit};
+ }).filter(x=>x.hit>=0).sort((a,b)=>a.hit-b.hit).map(x=>x.c);
+}
+function closeCustomerResults(){
+ $('customerResults').hidden=true;customerActiveIndex=-1;
+ $('customer').setAttribute?.('aria-expanded','false');$('customer').removeAttribute?.('aria-activedescendant');
+}
+function highlightCustomer(index){
+ customerActiveIndex=index;
+ const nodes=Array.from($('customerOptions').querySelectorAll('[data-customer-index]'));
+ nodes.forEach((node,i)=>node.setAttribute('aria-selected',String(i===index)));
+ const node=nodes[index];
+ if(node){$('customer').setAttribute('aria-activedescendant',node.id);node.scrollIntoView({block:'nearest'});}
+ else $('customer').removeAttribute?.('aria-activedescendant');
+}
+function showCustomerResults(){
+ if(busy||identityBusy||!$('identityModal').hidden)return;
+ const query=selectedCustomer()?'':$('customer').value;
+ customerMatches=findCustomers(query);customerActiveIndex=-1;
+ $('customerOptions').innerHTML=customerMatches.length?customerMatches.map((c,i)=>'<button type="button" tabindex="-1" class="customer-result" role="option" aria-selected="false" id="customer-result-'+i+'" data-customer-index="'+i+'"><strong>'+esc(c.customer_name)+'</strong><small>'+esc(c.customer_id)+(c.location_code?' · '+esc(c.location_code):'')+'</small></button>').join(''):'<div class="customer-empty">'+(customerSearchReady?'No matching active customer. Try another spelling, customer ID or location.':'Customer list is loading…')+'</div>';
+ $('customerResults').hidden=false;$('customer').setAttribute?.('aria-expanded','true');$('customer').removeAttribute?.('aria-activedescendant');
+}
+function chooseCustomer(c){
+ if(!c||busy||identityBusy)return;
+ clearTimeout(window.__bbBankCustomerTimer);
+ $('customer').value=customerLabel(c);$('bank').value='';lastIdentityPromptCustomer='';
+ closeCustomerResults();walletOptions();updateBankChoices(true);
+}
+async function refreshCustomers(){
+ const rows=await adapter.rpc('bb_bank_register_customers');
+ if(!Array.isArray(rows))throw Error('Cannot load authorized customer list');
+ customers=rows;customerSearchReady=true;
+}
+$('customer').addEventListener('focus',showCustomerResults);
+$('customer').addEventListener('click',showCustomerResults);
+$('customer').addEventListener('keydown',e=>{
+ if(e.isComposing||e.keyCode===229)return;
+ if(e.key==='Escape'){closeCustomerResults();return;}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();if($('customerResults').hidden)showCustomerResults();
+   if(customerMatches.length)highlightCustomer(customerActiveIndex<0?(e.key==='ArrowDown'?0:customerMatches.length-1):(customerActiveIndex+(e.key==='ArrowDown'?1:-1)+customerMatches.length)%customerMatches.length);
+ }else if(e.key==='Enter'&&!$('customerResults').hidden){
+   e.preventDefault();if(customerActiveIndex>=0)chooseCustomer(customerMatches[customerActiveIndex]);
+   else if(customerMatches.length===1)chooseCustomer(customerMatches[0]);
+ }
+});
+$('customerOptions').addEventListener('mousedown',e=>e.preventDefault());
+$('customerOptions').addEventListener('click',e=>{
+ const button=e.target.closest('[data-customer-index]');if(button)chooseCustomer(customerMatches[Number(button.dataset.customerIndex)]);
+});
+$('customer').addEventListener('blur',()=>setTimeout(()=>{if(!$('customerResults').contains?.(document.activeElement))closeCustomerResults();},180));
+$('customerRefresh').addEventListener('mousedown',e=>e.preventDefault());
+$('customerRefresh').onclick=async()=>{
+ if(customerRefreshBusy||busy||identityBusy)return;
+ customerRefreshBusy=true;$('customerRefresh').disabled=true;
+ try{await refreshCustomers();await refreshIdentities();$('customer').focus();showCustomerResults();}
+ catch(e){msg('Customer refresh failed: '+(e.message||e),true);}
+ finally{customerRefreshBusy=false;$('customerRefresh').disabled=false;}
+};
+function activeNotice(){return lastParsedNotice&&lastReadText&&$('noticeText').value.trim()===lastReadText?lastParsedNotice:null;}
+function samePayer(row,sender){const key=norm(sender);return !!key&&[row.account_holder_name,...(row.alternative_names||[])].some(x=>norm(x)===key);}
+function selectIdentityId(id){
+ const i=Array.from($('bank').options).findIndex(o=>String(o.dataset?.identity||'')===String(id));
+ if(i>0){$('bank').selectedIndex=i;return true;}return false;
+}
 function payerLinkedOutletCount(payerName){
  const normal=x=>String(x||'').toLowerCase().replace(/[.,\-_]+/g,' ').replace(/\s+/g,' ').trim();
  const key=normal(payerName);
@@ -346,27 +423,36 @@ function customerIdentityOptions(customerId){
  return customerIdentities(customerId).map(r=>{
    const holder=String(r.account_holder_name||'').trim();
    const aliases=(r.alternative_names||[]).map(x=>String(x||'').trim()).filter(Boolean);
-   const label=holder+(aliases.length?' · '+aliases.join(' / '):'');
+   const label=holder+(aliases.length?' · '+aliases.join(' / '):'')+(r.bank_name?' · '+r.bank_name:'');
    return {identityId:r.identity_id,label,holder,aliases,bankName:String(r.bank_name||'').trim()};
  }).filter(x=>x.label);
 }
 function updateBankChoices(promptIfMissing=false){
  const c=selectedCustomer();
  const options=c?customerIdentityOptions(c.customer_id):[];
- const previous=$('bank').value;
+ const previous=currentIdentity();
  $('bank').innerHTML='<option value="">'+(c?(options.length?'Select registered payer identity':'No registered payer identity'):'Select registered payer identity')+'</option>'+
    options.map(o=>'<option value="'+esc(o.holder)+'" data-identity="'+esc(o.identityId)+'" data-bank="'+esc(o.bankName)+'">'+esc(o.label)+'</option>').join('');
- if(options.some(o=>o.holder===previous))$('bank').value=previous;
+ if(previous)selectIdentityId(previous);
  $('bank').disabled=!c||options.length===0;
+ $('addPayer').hidden=!c;
+ const sender=activeNotice()?.sender||'';
+ const matches=c&&sender?customerIdentities(c.customer_id).filter(row=>samePayer(row,sender)):[];
+ const needsNew=!!c&&(!options.length||(!!sender&&!matches.length));
  $('bankHint').textContent=!c?'Choose a customer first.':
-   options.length?options.length+' registered payer '+(options.length===1?'identity':'identities')+' for '+c.customer_name+'.':
-   'No active payer identity for '+c.customer_name+'. Quick register is required.';
+   needsNew?(sender?'Payer '+sender+' is not registered for '+c.customer_name+'. Add a new payer identity.':'No active payer identity for '+c.customer_name+'. Quick register is required.'):
+   options.length+' registered payer '+(options.length===1?'identity':'identities')+' for '+c.customer_name+'.';
+ if(promptIfMissing&&sender){
+   $('bank').value='';
+   if(matches.length===1)selectIdentityId(matches[0].identity_id);
+   if(c)noticeStatus('Read payer: '+sender+'. Customer selected: '+c.customer_name+'. '+(matches.length===1?'Matching payer selected. Review all details.':matches.length>1?'Choose the correct registered payer.':'Register this new payer identity, then review all details.'),matches.length!==1);
+ }
  void loadOutlets();
- if(c&&!options.length&&promptIfMissing&&lastIdentityPromptCustomer!==c.customer_id){
-   lastIdentityPromptCustomer=c.customer_id;
-   openIdentityModal(c);
+ if(needsNew&&promptIfMissing&&lastIdentityPromptCustomer!==c.customer_id){
+   lastIdentityPromptCustomer=c.customer_id;openIdentityModal(c);
  }
 }
+$('addPayer').onclick=()=>{const c=selectedCustomer();if(c&&!busy&&!identityBusy)openIdentityModal(c);};
 
 function noticeStatus(message,warning=false){
  const el=$('noticeStatus');el.textContent=message;el.hidden=!message;el.className='reader-status'+(warning?' warning':'');
@@ -419,6 +505,7 @@ function readTransaction(){
  const bank=noticeBank(n,raw);
  if(!n.sender&&!validAmount&&!validReference){lastReadText='';noticeStatus('No readable transaction details found. Form unchanged; clear the pasted text to enter manually.',true);return;}
  const matched=matchNoticePayer(n.sender);
+ msg('');closeCustomerResults();lastReadText=raw;lastParsedNotice=n;
  // Clear old receipt/customer/FX/split states before applying the next parsed notice.
  clearTimeout(window.__bbBankCustomerTimer);
  $('customer').value=matched.customer?customerLabel(matched.customer):'';
@@ -460,14 +547,18 @@ $('noticeText').addEventListener('input',()=>{
 });
 
 function openIdentityModal(c){
- if(!c)return;
- $('identityCustomerText').textContent=c.customer_name+' ['+c.customer_id+'] has no active payment identity. Register it here, then continue this bank transaction.';
+ if(!c||identityBusy)return;
+ modalCustomerId=c.customer_id;modalSavedIdentity=null;$('identitySave').textContent='Save Identity & Continue';
+ $('identityCustomerText').textContent='Register a payment identity for '+c.customer_name+' ['+c.customer_id+']. Existing payer identities will be kept.';
  for(const id of ['identityBank','identityHolder','identityAccount','identityAliases'])$(id).value='';
- $('identityMessage').textContent='';
+ const notice=activeNotice();
+ if(notice?.sender)$('identityHolder').value=notice.sender;
+ $('identityMessage').textContent=notice?.sender?'Payer name copied from the notification. Verify the sending bank and name before saving.':'';
+ // A receiving channel or masked identifier is not a verified sending account.
  $('identityModal').hidden=false;
- setTimeout(()=>$('identityBank').focus(),50);
+ setTimeout(()=>{if(!$('identityModal').hidden)$('identityBank').focus?.();},50);
 }
-function closeIdentityModal(){$('identityModal').hidden=true}
+function closeIdentityModal(force=false){if(identityBusy&&!force)return;$('identityModal').hidden=true;modalCustomerId='';}
 async function refreshIdentities(){
  const rows=await adapter.rpc('bb_customer_bank_identity_list');
  identities=Array.isArray(rows)?rows:[];
@@ -483,9 +574,7 @@ async function ensureCustomerIdentity(){
 async function init(){
  try{
   await adapter.ensureSession();
-  walletGroups=(await adapter.rpc('bb_wallet_admin',{p:{op:'list'}})).groups;customers=await adapter.rpc('bb_bank_register_customers');
-  if(!Array.isArray(customers))throw Error('Cannot load authorized customer list');
-  $('customerOptions').innerHTML=customers.map(c=>'<option value="'+esc(customerLabel(c))+'"></option>').join('');
+  walletGroups=(await adapter.rpc('bb_wallet_admin',{p:{op:'list'}})).groups;await refreshCustomers();
   await refreshIdentities();
   readerReady=true;$('readTransaction').disabled=false;
   $('receivedDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Phnom_Penh'});
@@ -501,32 +590,48 @@ function updateEquivalent(){
  $('equivalent').textContent=n>0 && Number.isFinite(eq) && eq>0 ? (invCur==='USD'?'$':'៛')+eq.toLocaleString(undefined,{maximumFractionDigits:invCur==='USD'?2:0}) : '—';
 }
 ['amount','currency','invoiceCurrency','rate'].forEach(id=>$(id).addEventListener('input',updateEquivalent));
-$('customer').addEventListener('change',()=>{lastIdentityPromptCustomer='';updateBankChoices(true)});
-$('customer').addEventListener('input',()=>{walletOptions();clearTimeout(window.__bbBankCustomerTimer);window.__bbBankCustomerTimer=setTimeout(()=>{if(selectedCustomer()){lastIdentityPromptCustomer='';updateBankChoices(true)}else updateBankChoices(false)},180)});
-$('identityCancel').onclick=closeIdentityModal;
+$('customer').addEventListener('change',()=>{if(selectedCustomer()&&!busy&&!identityBusy){walletOptions();updateBankChoices(true);}});
+$('customer').addEventListener('input',()=>{
+ if(busy||identityBusy)return;
+ clearTimeout(window.__bbBankCustomerTimer);$('bank').value='';lastIdentityPromptCustomer='';walletOptions();updateBankChoices(false);showCustomerResults();
+});
+$('identityCancel').onclick=()=>closeIdentityModal();
 $('identityModal').onclick=e=>{if(e.target===$('identityModal'))closeIdentityModal()};
 $('identitySave').onclick=async()=>{
  if(identityBusy)return;
  const c=selectedCustomer();
- if(!c){$('identityMessage').textContent='Choose an exact customer first.';return}
+ if(!c||String(c.customer_id)!==String(modalCustomerId)){$('identityMessage').textContent='Customer changed. Close and choose the correct customer again.';return}
  const bank=$('identityBank').value.trim(),holder=$('identityHolder').value.trim();
  if(!bank||!holder){$('identityMessage').textContent='Enter bank name and actual sender account name.';return}
+ const sender=activeNotice()?.sender||'';
+ const aliases=$('identityAliases').value.split(',').map(s=>s.trim()).filter(Boolean);
+ if(sender&&![holder,...aliases].some(s=>norm(s)===norm(sender))){$('identityMessage').textContent='Payer name must match the read notification, or include its verified spelling as an alternative name. Clear the pasted notice to enter manually.';return}
  identityBusy=true;$('identitySave').disabled=true;
  try{
-   await adapter.rpc('bb_customer_bank_identity_save',{
+   // Refresh before inserting so an already-saved or concurrently added identity is not duplicated.
+   if(!modalSavedIdentity){
+     await refreshIdentities();
+     const existing=customerIdentities(c.customer_id).filter(r=>norm(r.bank_name)===norm(bank)&&samePayer(r,holder));
+     if(existing.length){$('identityMessage').textContent='This payer already exists for that bank. Cancel and choose the registered identity.';return;}
+     modalSavedIdentity=await adapter.rpc('bb_customer_bank_identity_save',{
      p_customer_id:c.customer_id,
      p_bank_name:bank,
      p_holder_name:holder,
      p_account_number:$('identityAccount').value.trim()||null,
-     p_alternative_names:$('identityAliases').value.split(',').map(s=>s.trim()).filter(Boolean),
+     p_alternative_names:aliases,
      p_identity_id:null
-   });
+     });
+   }
    await refreshIdentities();
-   $('bank').value=holder;
- void loadOutlets();
-   closeIdentityModal();
+   if(!selectIdentityId(modalSavedIdentity)){
+     const matching=customerIdentities(c.customer_id).filter(r=>norm(r.bank_name)===norm(bank)&&norm(r.account_holder_name)===norm(holder));
+     if(matching.length!==1||!selectIdentityId(matching[0].identity_id))throw Error('Identity was saved; refresh and select the new identity before continuing.');
+   }
+   void loadOutlets();
+   closeIdentityModal(true);
+   if(sender)noticeStatus('Payer identity saved: '+holder+' · '+c.customer_name+'. Review the transaction and register only after checking the bank statement.');
    msg('Payment identity saved for '+c.customer_name+'. You can continue registering the verified transaction.');
- }catch(e){$('identityMessage').textContent=e.message||String(e)}
+ }catch(e){$('identityMessage').textContent=(modalSavedIdentity?'Identity saved. Retry loading it without creating another identity. ':'')+(e.message||String(e));if(modalSavedIdentity)$('identitySave').textContent='Retry refresh & continue';}
  finally{identityBusy=false;$('identitySave').disabled=false}
 };
 $('verify').onclick=async()=>{
@@ -542,6 +647,8 @@ $('verify').onclick=async()=>{
  if(!bankName||!Array.from($('bankName').options).some(o=>o.value===bankName))return msg('Choose the actual receiving bank or payment channel.',true);
  if(!(await ensureCustomerIdentity()))return msg('Register this customer payment identity first.',true);
  if(!$('bank').value)return msg('Choose one of this customer\'s registered payer identities.',true);
+ const readSender=activeNotice()?.sender||'';
+ if(readSender&&!customerIdentities(c.customer_id).some(r=>String(r.identity_id)===String(currentIdentity())&&samePayer(r,readSender)))return msg('Selected payer does not match the read sender. Register the new payer identity or choose the matching identity. Clear the notice only if you want to enter manually.',true);
  if(!id||!Number.isFinite(amount)||amount<=0)return msg('Enter a valid transaction ID and positive bank amount.',true);
  if(!receivedDate)return msg('Choose the date the bank payment was received.',true);
  if(!Number.isFinite(rate)||rate<=0||(currency!==invoiceCurrency&&rate<=1))return msg('Enter the Admin-approved KHR per USD exchange rate.',true);
@@ -586,7 +693,7 @@ $('verify').onclick=async()=>{
  if(registered?.success!==true)throw Error('Registration result not confirmed. Check transaction history before retrying.');
  msg('Verified receipt registered once '+(split?'and allocated to '+shares.length+' outlets.':'for '+target.customer_name+'.'));
  shareInputs().forEach(x=>x.value='0');
-  $('transaction').value='';$('amount').value='';$('bankName').value='';$('noticeText').value='';lastReadText='';noticeStatus('');previousIdCheck=null;previousIdCheckSeq++;showBankIdStatus(null);updateEquivalent();renderTotals();
+  $('transaction').value='';$('amount').value='';$('bankName').value='';$('noticeText').value='';lastReadText='';lastParsedNotice=null;noticeStatus('');previousIdCheck=null;previousIdCheckSeq++;showBankIdStatus(null);updateEquivalent();renderTotals();
  }catch(e){msg(e.message||String(e),true)}
  finally{busy=false;$('verify').disabled=false}
 };
