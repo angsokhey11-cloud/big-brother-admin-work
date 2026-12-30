@@ -1,17 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BIG BROTHER — Verified Bank Register</title>
 <style>
 :root{font-family:Arial,"Noto Sans Khmer",sans-serif;color:#193a63;background:#eef4fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1060px;margin:auto;padding:20px}.card{background:white;border:1px solid #d5e1ee;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 3px 14px #1c4d780d}h1{font-size:25px;margin:0 0 7px}h2{font-size:18px;margin:0 0 15px}p{color:#60748b;font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{font-size:13px;font-weight:750;display:block;margin-bottom:5px}input,select{width:100%;min-height:43px;padding:10px;border:1px solid #afc4dd;border-radius:8px;background:#fff;font:inherit;font-size:15px}button{border:0;border-radius:8px;padding:12px 17px;background:#174979;color:white;font-weight:bold;cursor:pointer}button.secondary{background:#e7eff8;color:#224c7b}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:17px}.message{min-height:17px;color:#1f6a3a}.message.error{color:#bd3131}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:12px 9px;border-bottom:1px solid #e3ebf3;white-space:nowrap}.status{font-weight:bold}.status.AVAILABLE{color:#218149}.status.USED{color:#38699d}.status.CANCELLED{color:#858990}td button{padding:7px 10px;background:#dbe8f5;color:#184877}a{color:#215c98}.identity-note{font-size:12px;color:#60748b;margin-top:5px}.modal{position:fixed;inset:0;background:rgba(7,24,43,.65);display:grid;place-items:center;padding:16px;z-index:9999}.modal[hidden]{display:none}.modal-card{width:min(620px,96vw);background:#fff;border-radius:15px;padding:20px;box-shadow:0 24px 70px #0005}.modal-card h2{margin:0 0 7px}.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:10px}.card{padding:13px}h1{font-size:21px}}
+.reader{border:1px solid #cadbed;border-radius:12px;background:#f4f8fc;padding:14px;margin:0 0 18px}.reader-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:9px}.reader-title svg,.reader-action svg{width:17px;height:17px;flex:none}.reader textarea{display:block;width:100%;min-height:91px;resize:vertical;padding:10px;border:1px solid #afc4dd;border-radius:8px;background:White;font:inherit;font-size:14px;line-height:1.5}.reader-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px}.reader-action{display:inline-flex;align-items:center;justify-content:center;gap:7px}.reader-status{margin-top:10px;padding:10px 12px;border-radius:8px;background:#e7f3eb;color:#206848;font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.reader-status.warning{background:#fff7e9;color:#83531b}.reader-status[hidden]{display:none}@media(max-width:650px){.reader{padding:10px}.reader-action{width:100%}.reader-footer .identity-note{margin:0}}
 </style><script src="https://angsokhey11-cloud.github.io/big-brother-dashboard/bb-system-dialog-v1.js?v=20261005-dialog2"></script></head><body><main class="wrap">
-<a href="./">← Admin Work</a><h1>🔐 Verified Bank Register</h1><p>Register a bank transfer only after confirming it in your real bank account. Only registered, matching transactions can be used by staff in Invoice Generator. Admin receivable and deposit approvals remain unchanged.</p>
+<h1>🔐 Verified Bank Register</h1><p>Register a bank transfer only after confirming it in your real bank account. Only registered, matching transactions can be used by staff in Invoice Generator. Admin receivable and deposit approvals remain unchanged.</p>
 <section class="card"><h2>Verify a transaction for Invoice Generator</h2>
+<div class="reader"><div class="reader-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M8 9h8m-8 3h8m-8 3h5"/></svg><label for="noticeText" style="margin:0;font-size:15px">Smart Transaction Reader</label></div>
+<textarea id="noticeText" rows="3" placeholder="Paste one original bank notification here…" autocomplete="off" spellcheck="false"></textarea>
+<div class="reader-footer"><span class="identity-note">Uses Sangha's bank notification formats. Review the filled details before registering.</span><button type="button" class="reader-action" id="readTransaction" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M8 9h8m-8 3h8m-8 3h5"/></svg>Read Transaction</button></div>
+<div id="noticeStatus" class="reader-status" role="status" hidden></div></div>
 <div class="grid"><div><label for="customer">Customer (required)</label><input id="customer" list="customerOptions" placeholder="Search customer name, ID or location" autocomplete="off"><datalist id="customerOptions"></datalist></div>
 <div><label for="transaction">Actual bank transaction ID</label><input id="transaction" maxlength="160" placeholder="Enter ID from bank statement" autocapitalize="characters" autocomplete="off"></div>
 <div><label for="amount">Verified amount</label><input id="amount" inputmode="decimal" type="number" min=".0001" step="any" placeholder="0.00"></div>
 <div><label for="receivedDate">Received date</label><input id="receivedDate" type="date"></div>
-<div><label for="currency">Currency</label><select id="currency"><option value="USD">USD</option><option value="KHR">KHR</option></select></div>
+<div><label for="currency">Currency</label><select id="currency"><option value="">Select currency</option><option value="USD" selected>USD</option><option value="KHR">KHR</option></select></div>
 <div><label for="bankName">Bank Name (required)</label><select id="bankName" required><option value="">Select receiving bank / channel</option><option value="ABA PAY">ABA PAY</option><option value="ABA KHQR">ABA KHQR</option><option value="ABA">ABA</option><option value="ACLEDA">ACLEDA</option><option value="Canadia KHQR">Canadia KHQR</option><option value="KHQR">KHQR</option></select></div>
 <div><label for="bank">Payer / account holder identity</label><select id="bank"><option value="">Select registered payer identity</option></select><div id="bankHint" class="identity-note">Choose a customer first.</div></div>
-<div><label for="invoiceCurrency">Invoice currency</label><select id="invoiceCurrency"><option value="USD">USD</option><option value="KHR">KHR</option></select></div>
+<div><label for="invoiceCurrency">Invoice currency</label><select id="invoiceCurrency"><option value="">Select currency</option><option value="USD" selected>USD</option><option value="KHR">KHR</option></select></div>
 <div id="walletBox" hidden><label>Wallet destination</label><select id="wallet"></select></div><div id="rateWrap" style="display:none"><label for="rate">Admin-approved exchange rate (KHR per USD)</label><input id="rate" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 4050"></div>
 <div style="grid-column:1/-1;background:#f2f7fd;border-radius:10px;padding:12px"><span style="font-size:12px;color:#60748b">Payment equivalent</span><div id="equivalent" style="font-size:22px;font-weight:900;margin-top:4px">—</div></div></div>
 <div id="bbBankReuseNotice" hidden role="status" style="margin-top:13px;border:1px solid #c2d7ea;background:#f3f9ff;color:#1d5080;padding:11px 12px;border-radius:10px;font-size:12px;line-height:1.55"></div>
@@ -46,6 +51,181 @@ let customers=[];
 let identities=[];
 let busy=false;
 let identityBusy=false;
+let lastReadText='';
+let readerReady=false;
+// Read-only parser port from deployed Sangha bb-bank-assistant v112 (30-Dec-2026).
+const val=(x)=>String(x??"").trim();
+const norm=(x)=>val(x).normalize("NFKC").toLocaleLowerCase("en").replace(/[\u200b-\u200d\ufeff]/g,"").replace(/[.,\-_]+/g," ").replace(/\s+/g," ").trim();
+const amount=(x)=>Number(val(x).replace(/,/g,""));
+function bankNoticeDate(raw){
+ const s=raw.replace(/[\u17e0-\u17e9]/g,d=>String(d.charCodeAt(0)-0x17e0));
+ const mon={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+ const patterns=[
+  /(?:^|\n)\s*(?:transaction\s*(?:date|time)|payment\s*(?:date|time)|transfer\s*(?:date|time)|received\s*(?:date|time)|date|time)\s*[:：-]?\s*([^\n]+)/ig,
+  /\bpaid\s+by\b[^\n]{0,130}\bon\s+([^\n]+)/ig
+ ];
+ const candidates=new Set();
+ for(const pattern of patterns)for(const hit of s.matchAll(patterns[patterns.indexOf(pattern)])){
+  const value=hit[1].trim();
+  let y=0,m=0,d=0;
+  let v=value.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)/);
+  if(v){y=+v[1];m=+v[2];d=+v[3];}
+  else {
+   v=value.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?!\d)/);
+   if(v){d=+v[1];m=+v[2];y=+v[3];}
+   else {
+    v=value.match(/^(\d{1,2})[\s-]+([a-z]{3,9})[\s,\-/]+(\d{4})/i);
+    if(v){d=+v[1];m=mon[v[2].slice(0,3).toLowerCase()]||0;y=+v[3];}
+    else {
+     // ABA PayWay: "on Oct 04, 10:27 AM" (bank notice has no year).
+     v=value.match(/^([a-z]{3,9})\s+(\d{1,2})(?:\s*,?\s+(\d{4})(?!\d))?(?:\s*,|\s|$)/i);
+     if(v){m=mon[v[1].slice(0,3).toLowerCase()]||0;d=+v[2];y=v[3]?+v[3]:+(new Date(Date.now()+7*3600000).toISOString().slice(0,4));}
+    }
+   }
+  }
+  const iso=[String(y).padStart(4,"0"),String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
+  const test=new Date(Date.UTC(y,m-1,d));
+  if(y>=2000&&y<=2100&&test.getUTCFullYear()===y&&test.getUTCMonth()+1===m&&test.getUTCDate()===d&&iso<=new Date(Date.now()+7*3600000).toISOString().slice(0,10))candidates.add(iso);
+ }
+ return candidates.size===1?[...candidates][0]:null;
+}
+
+// STAND is the merchant QR stand, reused across customers. It is never
+// a payment ID or duplicate key; prefer the unique bank Hash/reference.
+function safeNoticeReference(raw,candidate){
+ const id=val(candidate).toUpperCase();
+ if(!id)return "";
+ const normalized=raw.replace(/[\u17e0-\u17e9]/g,x=>String(x.charCodeAt(0)-0x17e0));
+ const stands=[...normalized.matchAll(/\bSTAND\s*[:：]\s*([0-9]{4,24})/giu)];
+ return stands.some(x=>x[1]===id)?"":id;
+}
+// Bank-independent Khmer KHQR credit notification. Reads bank notices, never registers funds.
+function parseKhmerKhqrNotice(raw){
+ const t=raw.slice(0,4500).trim().replace(/[\u200b-\u200d\ufeff]/g,"")
+   .replace(/[\u17e0-\u17e9]/g,x=>String(x.charCodeAt(0)-0x17e0));
+ const h=t.match(/^លោកអ្នកបានទទួលប្រាក់ចំនួន\s*([\d,]+(?:\.\d{1,4})?)\s*(ដុល្លារ|រៀល)\s+ពីឈ្មោះ\s+(.+?)\s+(?:ធនាគារ\s+[^\r\n]{2,120}?\s+)?តាមការស្កេន\s+KHQR(?=\s|$)/iu);
+ if(!h)return null;
+ const d=t.match(/ថ្ងៃទី\s*([0-9]{1,2})\s*(?:ខែ\s*)?([ក-៿]+)\s*(?:ឆ្នាំ\s*)?([0-9]{4})/u);
+ const months={"មករា":1,"កុម្ភៈ":2,"មីនា":3,"មេសា":4,"ឧសភា":5,"មិថុនា":6,"កក្កដា":7,"សីហា":8,"កញ្ញា":9,"តុលា":10,"វិច្ឆិកា":11,"ធ្នូ":12};
+ if(!d)return null;
+ const day=Number(d[1]),month=months[d[2]]||0,year=Number(d[3]);
+ const check=new Date(Date.UTC(year,month-1,day));
+ const iso=String(year).padStart(4,"0")+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+ if(!month||year<2000||year>2100||check.getUTCFullYear()!==year||check.getUTCMonth()+1!==month||check.getUTCDate()!==day||iso>new Date(Date.now()+7*3600000).toISOString().slice(0,10))return null;
+ const money=Number(h[1].replace(/,/g,"")),currency=h[2]==="រៀល"?"KHR":"USD";
+ if(!Number.isFinite(money)||money<=0||(currency==="KHR"&&!Number.isInteger(money))||(currency==="USD"&&Math.abs(Math.round(money*100)-money*100)>0.00001))return null;
+ const clock=t.match(/ម៉ោង\s*([0-9]{1,2})\s*[:៖]\s*([0-9]{2})\s*(ព្រឹក|ល្ងាច|រសៀល|យប់)/u);
+ const hh=clock?Number(clock[1]):0,mm=clock?Number(clock[2]):0;
+ const receivedTime=clock&&hh>=1&&hh<=12&&mm<=59?String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0")+(clock[3]==="ព្រឹក"?" AM":" PM"):"";
+ const hash=t.match(/\bHash\s*[.:：#-]?\s*([0-9a-f]{8,64})\b/iu);
+ const stand=t.match(/\bSTAND\s*[:：]\s*([0-9]{4,24})/iu);
+ const receiver=t.match(/\sនៅ\s+([^,\r\n]{1,120}?)(?:\s*,\s*STAND\s*[:：]|\s*$)/iu);
+ return {
+  sender:h[3].replace(/\s+/g," ").trim(),currency,amount:money,
+  // Bank's printed Hash is the reference. STAND identifies the terminal, NOT the transaction.
+  transactionId:safeNoticeReference(t,hash?.[1]||""),receivedDate:iso,receivedTime,
+  channel:"KHQR",senderPhone:"",receiver:receiver?.[1]?.trim()||"",stand:stand?.[1]||""
+ };
+}
+
+// ACLEDA incoming Khmer notice: read-only extraction, not a bank registration.
+function parseAcledaNotice(raw){
+ const t=raw.trim().replace(/[\u200b-\u200d\ufeff]/g,"").replace(/[\u17e0-\u17e9]/g,x=>String(x.charCodeAt(0)-0x17e0));
+ if(!/^បានទទួល\s+/u.test(t))return null;
+ const head=t.match(/^បានទទួល\s+([\d,]+(?:\.\d{1,4})?)\s+(ដុល្លារ|រៀល)\s+ពី\s+([0-9]{2,4}[*xX•]{2,}[0-9]{3,6})\s+([^,\r\n]{2,140}?)\s*,/u);
+ const d=t.match(/ថ្ងៃទី\s*([0-9]{1,2})\s*(?:ខែ\s*)?([ក-៿]+)\s*(?:ឆ្នាំ\s*)?([0-9]{4})/u);
+ const tx=t.match(/លេខយោង\s*[:：#]?\s*([0-9A-Z-]{5,80})/iu);
+ if(!head||!d||!tx)return null;
+ const months={"មករា":1,"កុម្ភៈ":2,"មីនា":3,"មេសា":4,"ឧសភា":5,"មិថុនា":6,"កក្កដា":7,"សីហា":8,"កញ្ញា":9,"តុលា":10,"វិច្ឆិកា":11,"ធ្នូ":12};
+ const year=Number(d[3]),month=months[d[2]]||0,day=Number(d[1]);
+ const test=new Date(Date.UTC(year,month-1,day));
+ const iso=[year,String(month).padStart(2,"0"),String(day).padStart(2,"0")].join("-");
+ if(!month||year<2000||year>2100||test.getUTCFullYear()!==year||test.getUTCMonth()+1!==month||test.getUTCDate()!==day||iso>new Date(Date.now()+7*3600000).toISOString().slice(0,10))return null;
+ const money=Number(head[1].replace(/,/g,"")),currency=head[2]==="រៀល"?"KHR":"USD";
+ if(!Number.isFinite(money)||money<=0||(currency==="KHR"&&!Number.isInteger(money))||(currency==="USD"&&Math.abs(Math.round(money*100)-money*100)>0.00001))return null;
+ const clock=t.match(/,\s*([0-9]{1,2}):([0-9]{2})\s*(ព្រឹក|ល្ងាច|រសៀល|យប់)/u);
+ const hh=clock?Number(clock[1]):0,mm=clock?Number(clock[2]):0;
+ const receivedTime=clock&&hh>=1&&hh<=12&&mm<=59?String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0")+(clock[3]==="ព្រឹក"?" AM":" PM"):"";
+ const terminal=t.match(/(?:^|[,，])\s*នៅ\s*([^,\r\n]+?)\s+STAND\s*[:：]\s*([0-9]{4,24})/iu);
+ return {sender:head[4].trim(),currency,amount:money,transactionId:safeNoticeReference(t,tx[1]),receivedDate:iso,receivedTime,senderPhone:head[3],receiver:terminal?.[1]?.trim()||"",stand:terminal?.[2]||"",channel:"ACLEDA"};
+}
+
+function parseNotice(raw){
+ const khmerKhqr=parseKhmerKhqrNotice(raw);
+ if(khmerKhqr)return khmerKhqr;
+ const acleda=parseAcledaNotice(raw.slice(0,4500));
+ if(acleda)return acleda;
+ const t=raw.slice(0,4500).trim();
+ const grab=(patterns)=>{for(const p of patterns){const x=t.match(p);if(x?.[1])return x[1].trim();}return "";};
+ const cleanSender=(value)=>val(value)
+   .replace(/\s+(?:on|at|via|trx\.?\s*id|transaction\s*(?:id|no\.?|number)|reference\s*(?:id|no\.?|number))\b.*$/i,"")
+   .replace(/^[\s:;|,\-–—]+|[\s:;|,\-–—]+$/g,"")
+   .trim();
+
+ // High-confidence ABA PayWay parser stays first.
+ const payway=t.match(/(?:៛|KHR\b|\bUSD\b|US\$|\$)\s*([\d,]+(?:\.\d{1,4})?)\s+paid\s+by\s+(.+?)\s*\(\s*[*xX•]*\s*\d{2,8}\s*\)\s+on\b/i);
+
+ // Generic money + sender patterns. Transaction ID is optional.
+ // Examples:
+ // "$50 from Ly Sreyleak"
+ // "50$ from Ly Sreyleak"
+ // "Received USD 50 from Ly Sreyleak"
+ // "Ly Sreyleak paid $50"
+ // "Ly Sreyleak transfer 50 USD"
+ // "50$ - Ly Sreyleak"
+ const moneyToken="(?:USD|US\\$|\\$|KHR|៛)\\s*[\\d,]+(?:\\.\\d{1,4})?|[\\d,]+(?:\\.\\d{1,4})?\\s*(?:USD|US\\$|\\$|KHR|៛)";
+ const genericPatterns=[
+   new RegExp("(?:received|receive|payment|paid|transfer(?:red)?|sent)?\\s*("+moneyToken+")\\s*(?:from|by|payer|sender)\\s*[:：-]?\\s*([^\\n\\r]+)","i"),
+   new RegExp("^\\s*("+moneyToken+")\\s*[-–—|:]\\s*([^\\n\\r]+)","i"),
+   new RegExp("^\\s*([^\\n\\r]{2,140}?)\\s+(?:paid|pays|sent|send|transfer(?:red)?|transfers?)\\s*[:：-]?\\s*("+moneyToken+")","i")
+ ];
+
+ let genericAmountToken="",genericSender="";
+ for(let i=0;i<genericPatterns.length;i++){
+   const m=t.match(genericPatterns[i]);
+   if(!m)continue;
+   if(i<2){genericAmountToken=val(m[1]);genericSender=cleanSender(val(m[2]));}
+   else {genericSender=cleanSender(val(m[1]));genericAmountToken=val(m[2]);}
+   if(genericAmountToken&&genericSender)break;
+ }
+
+ const labelledSender=grab([
+   /(?:sender|from|payer|account holder|received from|ឈ្មោះអ្នកផ្ញើ|អ្នកផ្ទេរ)\s*[:：\-]\s*([^\n\r]+)/i,
+   /(?:sent by|transfer from|paid by)\s+([^\n\r]+)/i
+ ]);
+ const sender=cleanSender(payway?.[2]?.trim()||genericSender||labelledSender);
+
+ const moneySource=payway?((t.match(/(?:៛|KHR\b|\bUSD\b|US\$|\$)\s*[\d,]+(?:\.\d{1,4})?/i)||[])[0]||""):genericAmountToken;
+ const currency=/(?:៛|\bKHR\b|\briel\b)/i.test(moneySource||t)
+   ?"KHR"
+   :/(?:\bUSD\b|US\$|\$|\bdollar\b)/i.test(moneySource||t)
+     ?"USD"
+     :"";
+
+ const rawAmount=payway?.[1]
+   ||(genericAmountToken.match(/[\d,]+(?:\.\d{1,4})?/)||[])[0]
+   ||grab([
+     /(?:amount|received|payment|transfer amount|ចំនួនទឹកប្រាក់)\s*[:：\-]?\s*(?:USD|KHR|US\$|\$|៛)?\s*([\d,]+(?:\.\d{1,4})?)/i,
+     /(?:USD|US\$|\$|KHR|៛)\s*([\d,]+(?:\.\d{1,4})?)/i,
+     /([\d,]+(?:\.\d{1,4})?)\s*(?:USD|US\$|\$|KHR|៛)/i
+   ]);
+
+ const tx=grab([
+   /\bTrx\.?\s*ID\s*[:：#\-]?\s*([A-Z0-9\-]{5,80})/i,
+   /(?:transaction\s*(?:id|number|no\.?|ref(?:erence)?)|reference\s*(?:id|no\.?|number))\s*[:：#\-]?\s*([A-Z0-9\-]{5,80})/i
+ ]);
+
+ return {
+   sender,
+   currency,
+   amount:rawAmount?amount(rawAmount):null,
+   transactionId:safeNoticeReference(t,tx),
+   receivedDate:bankNoticeDate(t),
+   channel:payway?grab([/\bvia\s+(ABA\s+(?:PAY|KHQR))\b/i]):"",
+   receivedTime:"",senderPhone:"",receiver:"",stand:""
+ };
+}
+
 let outletRows=[],outletKey=0,outletSeq=0,outletLoading=false,outletError=false;
 const payerKey=x=>String(x||'').toLowerCase().replace(/[.,\-_]+/g,' ').replace(/\s+/g,' ').trim();
 const currentIdentity=()=>Number($('bank').selectedOptions[0]?.dataset?.identity||0);
@@ -187,6 +367,98 @@ function updateBankChoices(promptIfMissing=false){
    openIdentityModal(c);
  }
 }
+
+function noticeStatus(message,warning=false){
+ const el=$('noticeStatus');el.textContent=message;el.hidden=!message;el.className='reader-status'+(warning?' warning':'');
+}
+function singleNotice(text){
+ const clean=text.replace(/[\u17e0-\u17e9]/g,d=>String(d.charCodeAt(0)-0x17e0));
+ const heads=[...clean.matchAll(/(?:^|\n)\s*(?:លោកអ្នកបានទទួលប្រាក់ចំនួន|បានទទួល\s+[\d,]+|(?:received|receive)\s+(?:USD|US\$|\$|KHR|៛)\s*[\d,]+|(?:USD|US\$|\$|KHR|៛)\s*[\d,]+(?:\.\d+)?\s+(?:paid\s+by|from)|[\d,]+(?:\.\d+)?\s*(?:USD|US\$|\$|KHR|៛)\s+from)/giu)];
+ const paidBy=[...clean.matchAll(/\bpaid\s+by\b/gi)];
+ const refs=[...clean.matchAll(/(?:\bTrx\.?\s*ID|transaction\s*(?:id|number|no\.?|ref(?:erence)?)|reference\s*(?:id|no\.?|number)|លេខយោង|\bHash)\s*[:：#.\-]?\s*([A-Z0-9\-]{5,80})/giu)].map(x=>x[1].toUpperCase());
+ return heads.length<=1&&paidBy.length<=1&&new Set(refs).size<=1;
+}
+function noticeBank(n,raw){
+ const options=Array.from($('bankName').options).map(o=>o.value).filter(Boolean);
+ const channel=norm(n.channel);
+ // Only an explicitly labelled receiving bank is safe; never infer it from sender identity.
+ const labelled=[...raw.matchAll(/(?:^|\n)\s*(?:receiving bank|bank name|payment channel)\s*[:：-]\s*([^\r\n]+)/gi)].map(x=>norm(x[1]));
+ if(new Set(labelled).size>1||(channel&&labelled.length&&labelled[0]!==channel))return '';
+ if(channel)return options.find(o=>norm(o)===channel)||'';
+ return labelled.length?options.find(o=>norm(o)===labelled[0])||'':'';
+}
+function matchNoticePayer(sender){
+ const key=norm(sender);
+ if(!key||key.length<2)return {customer:null,identity:null,group:null,message:'No identifiable payer. Choose customer and payer manually.'};
+ const allowed=new Set(customers.map(c=>String(c.customer_id)));
+ const matches=identities.filter(r=>r.active===true&&allowed.has(String(r.customer_id))&&[r.account_holder_name,...(r.alternative_names||[])].some(v=>norm(v)===key));
+ const ids=[...new Set(matches.map(r=>String(r.customer_id)))].sort();
+ if(!ids.length)return {customer:null,identity:null,group:null,message:'No registered payer match for '+sender+'. Choose customer and payer manually.'};
+ let group=walletGroups.find(g=>ids.every(id=>g.members.includes(id)))||null;
+ if(ids.length>1&&!group)return {customer:null,identity:null,group:null,message:'Payer matches '+ids.length+' different customers outside a single shared wallet. Select the intended customer manually.'};
+ // A shared wallet is the destination, not one guessed outlet. Choose a stable reference
+ // customer with a unique existing identity; never auto-select between duplicate identities.
+ const anchor=ids.find(id=>matches.filter(r=>String(r.customer_id)===id).length===1)||ids[0];
+ const rows=matches.filter(r=>String(r.customer_id)===anchor);
+ const customer=customers.find(c=>String(c.customer_id)===anchor)||null;
+ const identity=rows.length===1?rows[0]:null;
+ if(group)return {customer,identity,group,message:'Shared wallet matched: '+group.name+' · '+group.members.length+' linked outlets.'+(identity?'':' Select the registered payer identity manually.')};
+ return {customer,identity,group:null,message:identity?'Payer matched: '+customer.customer_name+'.':'Customer matched; multiple registered payer identities. Select the correct identity manually.'};
+}
+function readTransaction(){
+ if(busy||!readerReady)return;
+ const raw=$('noticeText').value.trim();
+ if(!raw){noticeStatus('Paste one bank notification first.',true);return;}
+ if(raw.length>4500){lastReadText='';noticeStatus('Notice is too long. Paste one original bank notification (up to 4500 characters). Form unchanged.',true);return;}
+ if(!singleNotice(raw)){lastReadText='';noticeStatus('More than one transaction or reference detected. Paste one original bank notification only. Form unchanged.',true);return;}
+ const n=parseNotice(raw);
+ const validCurrency=['USD','KHR'].includes(n.currency);
+ const f=n.currency==='KHR'?1:100;
+ const validAmount=validCurrency&&Number.isFinite(n.amount)&&n.amount>0&&Number.isSafeInteger(Math.round(n.amount*f))&&Math.abs(n.amount*f-Math.round(n.amount*f))<0.000001;
+ const validReference=/^[A-Z0-9-]{5,80}$/.test(n.transactionId||'');
+ const bank=noticeBank(n,raw);
+ if(!n.sender&&!validAmount&&!validReference){lastReadText='';noticeStatus('No readable transaction details found. Form unchanged; clear the pasted text to enter manually.',true);return;}
+ const matched=matchNoticePayer(n.sender);
+ // Clear old receipt/customer/FX/split states before applying the next parsed notice.
+ clearTimeout(window.__bbBankCustomerTimer);
+ $('customer').value=matched.customer?customerLabel(matched.customer):'';
+ $('bank').value='';$('wallet').dataset.customer='__reader_reset__';
+ $('transaction').value=validReference?n.transactionId:'';
+ $('amount').value=validAmount?String(n.amount):'';
+ $('receivedDate').value=n.receivedDate||'';
+ $('currency').value=validCurrency?n.currency:'';
+ $('invoiceCurrency').value=validCurrency?n.currency:'';
+ $('bankName').value=bank;$('rate').value='';
+ previousIdCheck=null;previousIdCheckSeq++;clearTimeout(previousIdTimer);showBankIdStatus(null);
+ outletKey=0;outletSeq++;outletRows=[];outletLoading=false;outletError=false;
+ $('splitRows').replaceChildren();lastIdentityPromptCustomer='';
+ walletOptions();updateBankChoices(false);
+ if(matched.identity){
+   const i=Array.from($('bank').options).findIndex(o=>String(o.dataset.identity||'')===String(matched.identity.identity_id));
+   if(i>0){$('bank').selectedIndex=i;void loadOutlets();}
+ }
+ renderOutlets();updateEquivalent();renderTotals();
+ if(validReference)void inspectBankId();
+ const missing=[];
+ if(!validReference)missing.push('actual transaction ID (never use a QR STAND number)');
+ if(!validAmount)missing.push('valid amount');
+ if(!n.receivedDate)missing.push('received date');
+ if(!validCurrency)missing.push('currency');
+ if(!bank)missing.push('receiving bank/channel');
+ if(!matched.customer)missing.push('customer');
+ if(!matched.identity)missing.push('payer identity');
+ const dateNeedsReview=n.receivedDate&&/\bon\s+[a-z]{3,9}\s+\d{1,2}\b/i.test(raw)&&!/\bon\s+[a-z]{3,9}\s+\d{1,2}\s*,?\s+\d{4}\b/i.test(raw);
+ lastReadText=raw;
+ const message=(n.sender?'Read payer: '+n.sender+'. ':'')+matched.message+
+   (missing.length?'\nReview or enter: '+missing.join(', ')+'.':'\nDetails filled. Verify against the original bank statement before registering.')+
+   (dateNeedsReview?'\nThe notice did not state a year; verify the inferred received date.':'');
+ noticeStatus(message,missing.length>0||Boolean(dateNeedsReview));
+}
+$('readTransaction').onclick=readTransaction;
+$('noticeText').addEventListener('input',()=>{
+ if($('noticeText').value.trim()!==lastReadText)noticeStatus($('noticeText').value.trim()?'Notice changed. Click Read Transaction before registering.':'',true);
+});
+
 function openIdentityModal(c){
  if(!c)return;
  $('identityCustomerText').textContent=c.customer_name+' ['+c.customer_id+'] has no active payment identity. Register it here, then continue this bank transaction.';
@@ -215,6 +487,7 @@ async function init(){
   if(!Array.isArray(customers))throw Error('Cannot load authorized customer list');
   $('customerOptions').innerHTML=customers.map(c=>'<option value="'+esc(customerLabel(c))+'"></option>').join('');
   await refreshIdentities();
+  readerReady=true;$('readTransaction').disabled=false;
   $('receivedDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Phnom_Penh'});
   updateEquivalent();
  }catch(e){msg(e.message||String(e),true)}
@@ -222,6 +495,7 @@ async function init(){
 function updateEquivalent(){
  const bankCur=$('currency').value,invCur=$('invoiceCurrency').value;
  $('rateWrap').style.display=bankCur===invCur&&outletRows.length<2?'none':'';
+ if(!['USD','KHR'].includes(bankCur)||!['USD','KHR'].includes(invCur)){$('equivalent').textContent='—';return;}
  const n=Number($('amount').value),rate=Number($('rate').value);
  const eq=bankCur===invCur?n:bankCur==='KHR'?n/rate:n*rate;
  $('equivalent').textContent=n>0 && Number.isFinite(eq) && eq>0 ? (invCur==='USD'?'$':'៛')+eq.toLocaleString(undefined,{maximumFractionDigits:invCur==='USD'?2:0}) : '—';
@@ -261,7 +535,9 @@ $('verify').onclick=async()=>{
  try{
  const c=customers.find(x=>customerLabel(x)===$('customer').value.trim());
  const id=$('transaction').value.trim().toUpperCase(),amount=Number($('amount').value),currency=$('currency').value,invoiceCurrency=$('invoiceCurrency').value,rate=currency===invoiceCurrency?1:Number($('rate').value),receivedDate=$('receivedDate').value;
+ if($('noticeText').value.trim()&&$('noticeText').value.trim()!==lastReadText)return msg('Read the pasted notice first, or clear it to register manually.',true);
  if(!c)return msg('Choose an exact customer from the list.',true);
+ if(!['USD','KHR'].includes(currency)||!['USD','KHR'].includes(invoiceCurrency))return msg('Choose the bank and invoice currencies.',true);
  const bankName=selectedBankName();
  if(!bankName||!Array.from($('bankName').options).some(o=>o.value===bankName))return msg('Choose the actual receiving bank or payment channel.',true);
  if(!(await ensureCustomerIdentity()))return msg('Register this customer payment identity first.',true);
@@ -310,7 +586,7 @@ $('verify').onclick=async()=>{
  if(registered?.success!==true)throw Error('Registration result not confirmed. Check transaction history before retrying.');
  msg('Verified receipt registered once '+(split?'and allocated to '+shares.length+' outlets.':'for '+target.customer_name+'.'));
  shareInputs().forEach(x=>x.value='0');
-  $('transaction').value='';$('amount').value='';$('bankName').value='';previousIdCheck=null;previousIdCheckSeq++;showBankIdStatus(null);updateEquivalent();renderTotals();
+  $('transaction').value='';$('amount').value='';$('bankName').value='';$('noticeText').value='';lastReadText='';noticeStatus('');previousIdCheck=null;previousIdCheckSeq++;showBankIdStatus(null);updateEquivalent();renderTotals();
  }catch(e){msg(e.message||String(e),true)}
  finally{busy=false;$('verify').disabled=false}
 };
