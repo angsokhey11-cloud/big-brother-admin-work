@@ -3,6 +3,7 @@
 :root{font-family:Arial,"Noto Sans Khmer",sans-serif;color:#193a63;background:#eef4fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1060px;margin:auto;padding:20px}.card{background:white;border:1px solid #d5e1ee;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 3px 14px #1c4d780d}h1{font-size:25px;margin:0 0 7px}h2{font-size:18px;margin:0 0 15px}p{color:#60748b;font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{font-size:13px;font-weight:750;display:block;margin-bottom:5px}input,select{width:100%;min-height:43px;padding:10px;border:1px solid #afc4dd;border-radius:8px;background:#fff;font:inherit;font-size:15px}button{border:0;border-radius:8px;padding:12px 17px;background:#174979;color:white;font-weight:bold;cursor:pointer}button.secondary{background:#e7eff8;color:#224c7b}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:17px}.message{min-height:17px;color:#1f6a3a}.message.error{color:#bd3131}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:12px 9px;border-bottom:1px solid #e3ebf3;white-space:nowrap}.status{font-weight:bold}.status.AVAILABLE{color:#218149}.status.USED{color:#38699d}.status.CANCELLED{color:#858990}td button{padding:7px 10px;background:#dbe8f5;color:#184877}a{color:#215c98}.identity-note{font-size:12px;color:#60748b;margin-top:5px}.modal{position:fixed;inset:0;background:rgba(7,24,43,.65);display:grid;place-items:center;padding:16px;z-index:9999}.modal[hidden]{display:none}.modal-card{width:min(620px,96vw);background:#fff;border-radius:15px;padding:20px;box-shadow:0 24px 70px #0005}.modal-card h2{margin:0 0 7px}.modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{padding:10px}.card{padding:13px}h1{font-size:21px}}
 .reader{border:1px solid #cadbed;border-radius:12px;background:#f4f8fc;padding:14px;margin:0 0 18px}.reader-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:9px}.reader-title svg,.reader-action svg{width:17px;height:17px;flex:none}.reader textarea{display:block;width:100%;min-height:91px;resize:vertical;padding:10px;border:1px solid #afc4dd;border-radius:8px;background:White;font:inherit;font-size:14px;line-height:1.5}.reader-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px}.reader-action{display:inline-flex;align-items:center;justify-content:center;gap:7px}.reader-status{margin-top:10px;padding:10px 12px;border-radius:8px;background:#e7f3eb;color:#206848;font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.reader-status.warning{background:#fff7e9;color:#83531b}.reader-status[hidden]{display:none}@media(max-width:650px){.reader{padding:10px}.reader-action{width:100%}.reader-footer .identity-note{margin:0}}
 .customer-picker{position:relative}.customer-results{position:absolute;z-index:30;top:100%;left:0;right:0;margin-top:4px;border:1px solid #cadbed;border-radius:9px;background:#fff;box-shadow:0 8px 24px #193a6326;overflow:hidden}.customer-results[hidden]{display:none}.customer-list{max-height:min(320px,45vh);overflow:auto;overscroll-behavior:contain}.customer-result{display:block;text-align:left;width:100%;padding:10px 12px;border-radius:0;border-bottom:1px solid #e9eff5;background:#fff;color:#193a63;font:inherit;cursor:pointer}.customer-result:last-child{border-bottom:0}.customer-result:hover,.customer-result[aria-selected="true"]{background:#e8f2fc}.customer-result strong{display:block;font-size:14px}.customer-result small{display:block;color:#60748b;margin-top:3px;font-size:12px}.customer-empty{padding:13px;color:#60748b;font-size:13px}.customer-refresh{display:block;width:100%;background:#edf4fa!important;color:#174979!important;border-radius:0;border-top:1px solid #d5e1ee;padding:9px;font-size:12px}.payer-actions{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:5px}.payer-actions .identity-note{margin:0}.payer-actions button{padding:3px 0;background:none;color:#215c98;font-size:12px;white-space:nowrap;text-decoration:underline}.payer-actions button[hidden]{display:none}@media(max-width:650px){.customer-list{max-height:42vh}.payer-actions{flex-wrap:wrap}}
+.identity-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 16px}.identity-modes[hidden],.identity-panel[hidden]{display:none!important}.identity-mode{background:#f6f9fc;color:#193a63;border:1px solid #c8d8ea;text-align:left;padding:11px;font-size:13px;border-radius:8px}.identity-mode[aria-pressed="true"]{background:#e5f0fd;border-color:#2b6091;box-shadow:inset 0 0 0 1px #2b6091}.identity-mode small{display:block;font-weight:400;color:#60748b;line-height:1.4;margin-top:4px}.identity-panel .identity-note{margin:7px 0 0;line-height:1.5}.identity-panel .identity-note[hidden]{display:none!important}@media(max-width:480px){.identity-modes{grid-template-columns:1fr}.modal-card{max-height:calc(100vh - 32px);overflow:auto}}
 </style><script src="https://angsokhey11-cloud.github.io/big-brother-dashboard/bb-system-dialog-v1.js?v=20261005-dialog2"></script></head><body><main class="wrap">
 <h1>🔐 Verified Bank Register</h1><p>Register a bank transfer only after confirming it in your real bank account. Only registered, matching transactions can be used by staff in Invoice Generator. Admin receivable and deposit approvals remain unchanged.</p>
 <section class="card"><h2>Verify a transaction for Invoice Generator</h2>
@@ -16,7 +17,7 @@
 <div><label for="receivedDate">Received date</label><input id="receivedDate" type="date"></div>
 <div><label for="currency">Currency</label><select id="currency"><option value="">Select currency</option><option value="USD" selected>USD</option><option value="KHR">KHR</option></select></div>
 <div><label for="bankName">Bank Name (required)</label><select id="bankName" required><option value="">Select receiving bank / channel</option><option value="ABA PAY">ABA PAY</option><option value="ABA KHQR">ABA KHQR</option><option value="ABA">ABA</option><option value="ACLEDA">ACLEDA</option><option value="Canadia KHQR">Canadia KHQR</option><option value="KHQR">KHQR</option></select></div>
-<div><label for="bank">Payer / account holder identity</label><select id="bank"><option value="">Select registered payer identity</option></select><div class="payer-actions"><div id="bankHint" class="identity-note">Choose a customer first.</div><button type="button" id="addPayer" hidden>+ Register payer identity</button></div></div>
+<div><label for="bank">Payer / account holder identity</label><select id="bank"><option value="">Select registered payer identity</option></select><div class="payer-actions"><div id="bankHint" class="identity-note">Choose a customer first.</div><button type="button" id="addPayer" hidden>+ Add payer name</button></div></div>
 <div><label for="invoiceCurrency">Invoice currency</label><select id="invoiceCurrency"><option value="">Select currency</option><option value="USD" selected>USD</option><option value="KHR">KHR</option></select></div>
 <div id="walletBox" hidden><label>Wallet destination</label><select id="wallet"></select></div><div id="rateWrap" style="display:none"><label for="rate">Admin-approved exchange rate (KHR per USD)</label><input id="rate" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 4050"></div>
 <div style="grid-column:1/-1;background:#f2f7fd;border-radius:10px;padding:12px"><span style="font-size:12px;color:#60748b">Payment equivalent</span><div id="equivalent" style="font-size:22px;font-weight:900;margin-top:4px">—</div></div></div>
@@ -30,7 +31,16 @@
   <div class="modal-card">
     <h2>Quick Register Payment Identity</h2>
     <p id="identityCustomerText">This customer has no active bank identity yet. Add one here without leaving Bank Register.</p>
-    <div class="grid">
+    <div id="identityModes" class="identity-modes" hidden>
+      <button id="identityModeAlias" type="button" class="identity-mode" aria-pressed="true">Add alternative name<small>Recommended · use an existing identity</small></button>
+      <button id="identityModeNew" type="button" class="identity-mode" aria-pressed="false">Register separate payer<small>Only when a separate identity is needed</small></button>
+    </div>
+    <div id="identityAliasPanel" class="identity-panel" hidden>
+      <label for="identityAliasTarget">Existing payer identity</label><select id="identityAliasTarget"></select>
+      <label for="identityAliasName" style="margin-top:12px">Alternative payer name</label><input id="identityAliasName" placeholder="Name shown on incoming transfer" autocomplete="off">
+      <p class="identity-note">Adds this name to the selected identity. The original account holder, bank and other alternative names stay unchanged.</p>
+    </div>
+    <div id="identityNewPanel" class="grid identity-panel">
       <div><label for="identityBank">Sending / customer bank</label><input id="identityBank" placeholder="e.g. ABA, ACLEDA" autocomplete="off"></div>
       <div><label for="identityHolder">Actual sender account name</label><input id="identityHolder" placeholder="Name shown on incoming transfer" autocomplete="off"></div>
       <div><label for="identityAccount">Sending account number (optional)</label><input id="identityAccount" placeholder="If visible in notification" autocomplete="off"></div>
@@ -53,7 +63,7 @@ let identities=[];
 let busy=false;
 let identityBusy=false;
 let lastReadText='';
-let lastParsedNotice=null,modalCustomerId='',modalSavedIdentity=null,customerMatches=[],customerActiveIndex=-1,customerRefreshBusy=false,customerSearchReady=false;
+let lastParsedNotice=null,modalCustomerId='',modalSavedIdentity=null,modalIdentityMode='new',modalSavedLabel='',customerMatches=[],customerActiveIndex=-1,customerRefreshBusy=false,customerSearchReady=false;
 let readerReady=false;
 // Read-only parser port from deployed Sangha bb-bank-assistant v112 (30-Dec-2026).
 const val=(x)=>String(x??"").trim();
@@ -440,12 +450,12 @@ function updateBankChoices(promptIfMissing=false){
  const matches=c&&sender?customerIdentities(c.customer_id).filter(row=>samePayer(row,sender)):[];
  const needsNew=!!c&&(!options.length||(!!sender&&!matches.length));
  $('bankHint').textContent=!c?'Choose a customer first.':
-   needsNew?(sender?'Payer '+sender+' is not registered for '+c.customer_name+'. Add a new payer identity.':'No active payer identity for '+c.customer_name+'. Quick register is required.'):
+   needsNew?(sender?'Payer '+sender+' is not registered for '+c.customer_name+'. Add an alternative name or register a separate payer.':'No active payer identity for '+c.customer_name+'. Quick register is required.'):
    options.length+' registered payer '+(options.length===1?'identity':'identities')+' for '+c.customer_name+'.';
  if(promptIfMissing&&sender){
    $('bank').value='';
    if(matches.length===1)selectIdentityId(matches[0].identity_id);
-   if(c)noticeStatus('Read payer: '+sender+'. Customer selected: '+c.customer_name+'. '+(matches.length===1?'Matching payer selected. Review all details.':matches.length>1?'Choose the correct registered payer.':'Register this new payer identity, then review all details.'),matches.length!==1);
+   if(c)noticeStatus('Read payer: '+sender+'. Customer selected: '+c.customer_name+'. '+(matches.length===1?'Matching payer selected. Review all details.':matches.length>1?'Choose the correct registered payer.':'Add this payer name, then review all details.'),matches.length!==1);
  }
  void loadOutlets();
  if(needsNew&&promptIfMissing&&lastIdentityPromptCustomer!==c.customer_id){
@@ -546,19 +556,39 @@ $('noticeText').addEventListener('input',()=>{
  if($('noticeText').value.trim()!==lastReadText)noticeStatus($('noticeText').value.trim()?'Notice changed. Click Read Transaction before registering.':'',true);
 });
 
+function identityModalInputsDisabled(disabled){
+ for(const id of ['identityModeAlias','identityModeNew','identityAliasTarget','identityAliasName','identityBank','identityHolder','identityAccount','identityAliases'])$(id).disabled=disabled;
+}
+function setIdentityMode(mode){
+ if(modalSavedIdentity)return;
+ const c=selectedCustomer();
+ modalIdentityMode=mode==='alias'&&c&&customerIdentities(c.customer_id).length?'alias':'new';
+ const alias=modalIdentityMode==='alias';
+ $('identityAliasPanel').hidden=!alias;$('identityNewPanel').hidden=alias;
+ $('identityModeAlias').setAttribute?.('aria-pressed',String(alias));$('identityModeNew').setAttribute?.('aria-pressed',String(!alias));
+ $('identitySave').textContent=alias?'Save Alternative Name & Continue':'Save Identity & Continue';
+ $('identityMessage').textContent='';
+}
+$('identityModeAlias').onclick=()=>{if(!identityBusy)setIdentityMode('alias')};
+$('identityModeNew').onclick=()=>{if(!identityBusy)setIdentityMode('new')};
 function openIdentityModal(c){
  if(!c||identityBusy)return;
- modalCustomerId=c.customer_id;modalSavedIdentity=null;$('identitySave').textContent='Save Identity & Continue';
- $('identityCustomerText').textContent='Register a payment identity for '+c.customer_name+' ['+c.customer_id+']. Existing payer identities will be kept.';
- for(const id of ['identityBank','identityHolder','identityAccount','identityAliases'])$(id).value='';
+ modalCustomerId=c.customer_id;modalSavedIdentity=null;modalSavedLabel='';identityModalInputsDisabled(false);
+ const known=customerIdentities(c.customer_id);
+ $('identityCustomerText').textContent=known.length?'Add a payer name for '+c.customer_name+' ['+c.customer_id+']. Preserve the existing identity whenever possible.':'Register the first payment identity for '+c.customer_name+' ['+c.customer_id+'].';
+ for(const id of ['identityBank','identityHolder','identityAccount','identityAliases','identityAliasName'])$(id).value='';
  const notice=activeNotice();
- if(notice?.sender)$('identityHolder').value=notice.sender;
- $('identityMessage').textContent=notice?.sender?'Payer name copied from the notification. Verify the sending bank and name before saving.':'';
- // A receiving channel or masked identifier is not a verified sending account.
+ if(notice?.sender){$('identityHolder').value=notice.sender;$('identityAliasName').value=notice.sender;}
+ $('identityAliasTarget').innerHTML='<option value="">Select existing payer identity</option>'+known.map(r=>'<option value="'+esc(r.identity_id)+'">'+esc(r.account_holder_name)+' · '+esc(r.bank_name)+(r.alternative_names?.length?' · '+esc(r.alternative_names.join(' / ')):'')+'</option>').join('');
+ if(known.length===1)$('identityAliasTarget').value=String(known[0].identity_id);
+ $('identityModes').hidden=!known.length;
+ setIdentityMode(known.length?'alias':'new');
+ $('identityMessage').textContent=notice?.sender?(known.length?'Confirm that the read payer name belongs to this customer before adding it.':'Payer name copied from the notification. Verify the sending bank and name before saving.'):'';
  $('identityModal').hidden=false;
- setTimeout(()=>{if(!$('identityModal').hidden)$('identityBank').focus?.();},50);
+ setTimeout(()=>{if(!$('identityModal').hidden)$(modalIdentityMode==='alias'?(known.length===1?'identityAliasName':'identityAliasTarget'):'identityBank').focus?.();},50);
 }
 function closeIdentityModal(force=false){if(identityBusy&&!force)return;$('identityModal').hidden=true;modalCustomerId='';}
+
 async function refreshIdentities(){
  const rows=await adapter.rpc('bb_customer_bank_identity_list');
  identities=Array.isArray(rows)?rows:[];
@@ -601,39 +631,50 @@ $('identitySave').onclick=async()=>{
  if(identityBusy)return;
  const c=selectedCustomer();
  if(!c||String(c.customer_id)!==String(modalCustomerId)){$('identityMessage').textContent='Customer changed. Close and choose the correct customer again.';return}
+ const mode=modalIdentityMode,sender=activeNotice()?.sender||'';
  const bank=$('identityBank').value.trim(),holder=$('identityHolder').value.trim();
- if(!bank||!holder){$('identityMessage').textContent='Enter bank name and actual sender account name.';return}
- const sender=activeNotice()?.sender||'';
  const aliases=$('identityAliases').value.split(',').map(s=>s.trim()).filter(Boolean);
- if(sender&&![holder,...aliases].some(s=>norm(s)===norm(sender))){$('identityMessage').textContent='Payer name must match the read notification, or include its verified spelling as an alternative name. Clear the pasted notice to enter manually.';return}
- identityBusy=true;$('identitySave').disabled=true;
+ const aliasName=$('identityAliasName').value.trim(),targetId=$('identityAliasTarget').value;
+ if(!modalSavedIdentity){
+   if(mode==='alias'){
+     if(!targetId||!customerIdentities(c.customer_id).some(r=>String(r.identity_id)===String(targetId))){$('identityMessage').textContent='Choose the existing active payer identity for this customer.';return}
+     if(aliasName.length<2||aliasName.length>140){$('identityMessage').textContent='Enter a valid alternative payer name.';return}
+     if(sender&&norm(sender)!==norm(aliasName)){$('identityMessage').textContent='The alternative name must match the read notification. Clear the pasted notice to enter a different name manually.';return}
+   }else{
+     if(!bank||!holder){$('identityMessage').textContent='Enter bank name and actual sender account name.';return}
+     if(sender&&![holder,...aliases].some(s=>norm(s)===norm(sender))){$('identityMessage').textContent='Payer name must match the read notification, or include its verified spelling as an alternative name. Clear the pasted notice to enter manually.';return}
+   }
+ }
+ identityBusy=true;$('identitySave').disabled=true;identityModalInputsDisabled(true);
  try{
-   // Refresh before inserting so an already-saved or concurrently added identity is not duplicated.
    if(!modalSavedIdentity){
-     await refreshIdentities();
-     const existing=customerIdentities(c.customer_id).filter(r=>norm(r.bank_name)===norm(bank)&&samePayer(r,holder));
-     if(existing.length){$('identityMessage').textContent='This payer already exists for that bank. Cancel and choose the registered identity.';return;}
-     modalSavedIdentity=await adapter.rpc('bb_customer_bank_identity_save',{
-     p_customer_id:c.customer_id,
-     p_bank_name:bank,
-     p_holder_name:holder,
-     p_account_number:$('identityAccount').value.trim()||null,
-     p_alternative_names:aliases,
-     p_identity_id:null
-     });
+     if(mode==='alias'){
+       // The existing Bank Review RPC atomically appends the alias, validates admin/customer/identity,
+       // rejects another identity's alias or company staff and never rewrites the original holder.
+       const result=await adapter.rpc('bb_customer_bank_identity_add_alias_v1',{p_customer_id:c.customer_id,p_identity_id:Number(targetId),p_alias_name:aliasName});
+       if(String(result?.identity_id)!==String(targetId)||result.original_holder_unchanged!==true)throw Error('Alias save not confirmed. Refresh the directory before retrying.');
+       modalSavedIdentity=result.identity_id;modalSavedLabel=aliasName;
+     }else{
+       await refreshIdentities();
+       const existing=customerIdentities(c.customer_id).filter(r=>norm(r.bank_name)===norm(bank)&&samePayer(r,holder));
+       if(existing.length){$('identityMessage').textContent='This payer already exists for that bank. Cancel and choose the registered identity.';return;}
+       modalSavedIdentity=await adapter.rpc('bb_customer_bank_identity_save',{
+         p_customer_id:c.customer_id,p_bank_name:bank,p_holder_name:holder,
+         p_account_number:$('identityAccount').value.trim()||null,p_alternative_names:aliases,p_identity_id:null
+       });
+       modalSavedLabel=holder;
+     }
    }
    await refreshIdentities();
-   if(!selectIdentityId(modalSavedIdentity)){
-     const matching=customerIdentities(c.customer_id).filter(r=>norm(r.bank_name)===norm(bank)&&norm(r.account_holder_name)===norm(holder));
-     if(matching.length!==1||!selectIdentityId(matching[0].identity_id))throw Error('Identity was saved; refresh and select the new identity before continuing.');
-   }
-   void loadOutlets();
-   closeIdentityModal(true);
-   if(sender)noticeStatus('Payer identity saved: '+holder+' · '+c.customer_name+'. Review the transaction and register only after checking the bank statement.');
-   msg('Payment identity saved for '+c.customer_name+'. You can continue registering the verified transaction.');
+   const saved=customerIdentities(c.customer_id).find(r=>String(r.identity_id)===String(modalSavedIdentity));
+   if(!saved||(mode==='alias'&&!samePayer(saved,modalSavedLabel))||!selectIdentityId(modalSavedIdentity))throw Error('Saved identity could not be selected. Refresh and choose the correct identity before continuing.');
+   void loadOutlets();closeIdentityModal(true);
+   if(sender)noticeStatus((mode==='alias'?'Alternative name saved: ':'Payer identity saved: ')+modalSavedLabel+' · '+c.customer_name+'. Review the transaction and register only after checking the bank statement.');
+   msg((mode==='alias'?'Alternative payer name saved for ':'Payment identity saved for ')+c.customer_name+'. You can continue registering the verified transaction.');
  }catch(e){$('identityMessage').textContent=(modalSavedIdentity?'Identity saved. Retry loading it without creating another identity. ':'')+(e.message||String(e));if(modalSavedIdentity)$('identitySave').textContent='Retry refresh & continue';}
- finally{identityBusy=false;$('identitySave').disabled=false}
+ finally{identityBusy=false;$('identitySave').disabled=false;if(!modalSavedIdentity||$('identityModal').hidden)identityModalInputsDisabled(false);}
 };
+
 $('verify').onclick=async()=>{
  if(busy)return;
  busy=true;$('verify').disabled=true;
@@ -648,7 +689,7 @@ $('verify').onclick=async()=>{
  if(!(await ensureCustomerIdentity()))return msg('Register this customer payment identity first.',true);
  if(!$('bank').value)return msg('Choose one of this customer\'s registered payer identities.',true);
  const readSender=activeNotice()?.sender||'';
- if(readSender&&!customerIdentities(c.customer_id).some(r=>String(r.identity_id)===String(currentIdentity())&&samePayer(r,readSender)))return msg('Selected payer does not match the read sender. Register the new payer identity or choose the matching identity. Clear the notice only if you want to enter manually.',true);
+ if(readSender&&!customerIdentities(c.customer_id).some(r=>String(r.identity_id)===String(currentIdentity())&&samePayer(r,readSender)))return msg('Selected payer does not match the read sender. Add the alternative name or choose the matching identity. Clear the notice only if you want to enter manually.',true);
  if(!id||!Number.isFinite(amount)||amount<=0)return msg('Enter a valid transaction ID and positive bank amount.',true);
  if(!receivedDate)return msg('Choose the date the bank payment was received.',true);
  if(!Number.isFinite(rate)||rate<=0||(currency!==invoiceCurrency&&rate<=1))return msg('Enter the Admin-approved KHR per USD exchange rate.',true);
@@ -684,7 +725,7 @@ $('verify').onclick=async()=>{
    ?'\nPrevious registered amount: '+idInfo.previousBankCurrency+' '+Number(idInfo.previousBankAmount).toFixed(2):'';
  const correctionNotice=wasCancelled
    ?'\n\nPREVIOUSLY CANCELLED ID (never used). Confirm the actual bank statement amount and received date before approving. This re-registration will be audited.'+previousLine:'';
- const registerMessage='I confirmed this transfer in my bank account:\n'+id+'\n'+customerLabel(target)+'\nBank: '+bankName+'\nPayer: '+$('bank').value+'\nReceived: '+receivedDate+'\n'+currency+' '+amount+'\nInvoice currency: '+invoiceCurrency+'\nExchange rate: '+rate+correctionNotice+(shares.length?'\nOutlet allocations:\n'+shares.map(x=>(outletRows.find(r=>r.customerId===x.customerId)?.name||x.customerId)+' — '+currency+' '+x.amount).join('\n'):'')+'\n\nRegister for staff Invoice Generator?';
+ const registerMessage='I confirmed this transfer in my bank account:\n'+id+'\n'+customerLabel(target)+'\nBank: '+bankName+'\nPayer: '+$('bank').value+(readSender&&norm(readSender)!==norm($('bank').value)?'\nRead sender (alternative name): '+readSender:'')+'\nReceived: '+receivedDate+'\n'+currency+' '+amount+'\nInvoice currency: '+invoiceCurrency+'\nExchange rate: '+rate+correctionNotice+(shares.length?'\nOutlet allocations:\n'+shares.map(x=>(outletRows.find(r=>r.customerId===x.customerId)?.name||x.customerId)+' — '+currency+' '+x.amount).join('\n'):'')+'\n\nRegister for staff Invoice Generator?';
  const destination=gid?'Shared · '+walletGroups.find(x=>x.id===gid).name:split?'Split':'Individual';
  const registerOk=window.bbConfirm?await window.bbConfirm(destination+'\n'+registerMessage,{title:'Register Verified Payment',okText:'Register Payment',cancelText:'Cancel'}):confirm(destination+'\n'+registerMessage);
  if(!registerOk)return;
