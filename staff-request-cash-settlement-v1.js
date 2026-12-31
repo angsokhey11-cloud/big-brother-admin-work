@@ -10,7 +10,10 @@ const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
 
 let selected=null;
 let requestRow=null;
-let balanceLoading=false;
+let balanceLoading=false,eligibleShortages=[],shortageContextLoading=false;
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const day=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+'-'+m[1]:String(v||'')};
+const dateRange=r=>day(r.saleFrom)+(r.saleTo&&r.saleTo!==r.saleFrom?' – '+day(r.saleTo):'');
 
 function pageConfig(){
   const source=[...document.scripts].map(s=>s.textContent||'').join('\n');
@@ -129,7 +132,7 @@ function target(){
   const amount=selected?.kind==='special'
     ? num($('approvedAmount')?.value)
     : num(requestRow.requestedAmount);
-  return {currency,amount};
+  return {currency,amount:Math.round((amount-(selected?.kind==='payment'?shortageTotal():0))*100)/100};
 }
 function cash(){
   return {
@@ -212,6 +215,42 @@ function validate(){
   return a;
 }
 
+function selectedShortages(){
+ return [...document.querySelectorAll('#bbShortageBox input[data-shortage-index]')].map(el=>({closeId:eligibleShortages[Number(el.dataset.shortageIndex)]?.closeId,amount:Number(el.value||0),max:Number(el.max)})).filter(x=>x.amount!==0);
+}
+function shortageTotal(){return Math.round(selectedShortages().reduce((sum,x)=>sum+(Number.isFinite(x.amount)?x.amount:0),0)*100)/100}
+function renderShortageBox(rows){
+ eligibleShortages=rows||[];
+ let box=$('bbShortageBox');if(!box){box=document.createElement('div');box.id='bbShortageBox';box.style.cssText='margin:10px 0;padding:12px;border:1px solid #cbdced;border-radius:10px;background:#f5f9fe;color:#173f77';$('paymentFields')?.prepend(box)}
+ box.hidden=!(selected?.kind==='payment'&&requestRow?.currency==='USD'&&eligibleShortages.length);
+ box.innerHTML=box.hidden?'':'<strong>Cash shortage settlement (optional)</strong><p style="font-size:12px">Only documented authorized recovery is available. Enter the amount to settle; leave at zero for normal payment.</p>'+
+ eligibleShortages.map((r,i)=>'<label style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0"><span>'+esc(dateRange(r)+' · '+r.location)+' <b>−'+fmt(r.eligible,'USD')+'</b></span><input aria-label="Amount to settle" style="width:95px" type="number" inputmode="decimal" min="0" max="'+num(r.eligible)+'" step="0.01" value="0" data-shortage-index="'+i+'"></label>').join('')+
+ '<p id="bbShortageNet" style="font-weight:bold"></p><label style="display:block;font-size:12px"><input type="checkbox" id="bbShortageConfirm"> I verified the documented lawful recovery and actual net payout.</label>';
+ const update=()=>{const v=shortageTotal();$('bbShortageNet').textContent='Gross earnings '+fmt(requestRow.requestedAmount,'USD')+' · Settlement −'+fmt(v,'USD')+' · Net payout '+fmt(target().amount,'USD');$('bbShortageConfirm').checked=false;showForMethod(true)};
+ box.querySelectorAll('input[data-shortage-index]').forEach(el=>el.addEventListener('input',update));if(!box.hidden)update();
+}
+function openShortageReview(){
+ let dialog=$('bbShortageReview');if(!dialog){
+ dialog=document.createElement('dialog');dialog.id='bbShortageReview';dialog.style.cssText='width:min(780px,94vw);max-height:85vh;overflow:auto;border:1px solid #cbdced;border-radius:12px;padding:18px;background:white;color:#163b66;box-shadow:0 12px 50px #15284855';
+ dialog.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h3>Cash Shortage Review</h3><button class="btn secondary" id="bbShortageClose">Close</button></div><p>Review evidence and applicable legal authorization before allowing recovery. A cash close does not establish staff liability.</p><div id="bbShortageReviewRows"></div><p id="bbShortageReviewStatus" role="status"></p>';
+ document.body.appendChild(dialog);$('bbShortageClose').onclick=()=>dialog.close();
+ }
+ if(!dialog.open)dialog.showModal();loadShortageReview();
+}
+async function loadShortageReview(){
+ const list=$('bbShortageReviewRows'),status=$('bbShortageReviewStatus');list.textContent='Loading shortages…';status.textContent='';
+ try{
+ const d=await rpc('bb_cash_shortage_list_v1',{p_staff_id:null});const rows=d.shortages||[];
+ list.innerHTML=rows.length?rows.map((r,i)=>'<section style="padding:12px 0;border-top:1px solid #d7e2eb"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><strong>'+esc(r.staffName)+' · '+esc(dateRange(r)+' · '+r.location)+'</strong><strong>−'+fmt(r.amount,'USD')+'</strong></div><small>'+esc(r.status)+' · Settled '+fmt(r.settled,'USD')+' · Authorized remaining '+fmt(r.eligible,'USD')+'</small><p style="margin:6px 0">'+esc(r.reason)+'</p>'+(['OPEN','ON_HOLD','RECOVERABLE'].includes(r.status)?'<label>Authorized cumulative recovery (USD)<input type="number" min="0" max="'+num(r.amount)+'" step="0.01" value="'+(num(r.settled)+num(r.eligible)).toFixed(2)+'" data-cap="'+i+'" style="display:block;width:120px"></label><label style="display:block;margin-top:6px">Investigation / lawful authorization reference or hold reason<textarea data-basis="'+i+'" rows="2" style="display:block;width:100%;box-sizing:border-box" placeholder="Document evidence and legal authorization">'+esc(r.reviewBasis||'')+'</textarea></label><div style="display:flex;gap:8px;margin-top:8px"><button class="btn secondary" data-hold="'+i+'">Hold</button><button class="btn primary" data-authorize="'+i+'">Authorize recovery</button></div>':'')+'</section>').join(''):'No recorded cash shortages.';
+ list.querySelectorAll('[data-hold],[data-authorize]').forEach(btn=>btn.onclick=async()=>{
+ const authorize=btn.hasAttribute('data-authorize'),i=Number(authorize?btn.dataset.authorize:btn.dataset.hold),r=rows[i],basis=clean(list.querySelector('[data-basis="'+i+'"]').value),cap=Number(list.querySelector('[data-cap="'+i+'"]').value);
+ if(basis.length<5){status.textContent='Document the review and authorization or hold reason.';return}
+ if(authorize&&(!Number.isFinite(cap)||cap<=num(r.settled)||cap>num(r.amount))){status.textContent='Enter a valid cumulative amount above settled and at most the shortage.';return}
+ if(authorize&&!(window.bbConfirm?await window.bbConfirm('Authorize only the documented lawful recovery amount '+fmt(cap,'USD')+'?',{title:'Authorize recovery',okText:'Authorize',cancelText:'Cancel'}):confirm('Confirm documented lawful recovery?')))return;
+ btn.disabled=true;try{await rpc('bb_cash_shortage_review_v1',{p_close_id:r.closeId,p_authorized_usd:authorize?cap:0,p_basis:basis,p_action:authorize?'AUTHORIZE':'HOLD'});await loadShortageReview()}catch(e){status.textContent=e.message;btn.disabled=false}
+ });
+ }catch(e){list.textContent='Could not load shortages: '+e.message}
+}
 async function loadRequest(kind,id){
   const d=await rpc('bb_staff_relation_admin_requests',{p_limit:200});
   const list=kind==='special'?(d.specialRequests||[]):(d.paymentRequests||[]);
@@ -222,24 +261,33 @@ document.addEventListener('click',event=>{
   const review=event.target.closest?.('.review[data-kind][data-id]');
   if(!review)return;
   const kind=clean(review.dataset.kind);
-  if(kind!=='special'&&kind!=='payment')return;
+  if(kind!=='special'&&kind!=='payment'){selected=null;requestRow=null;eligibleShortages=[];shortageContextLoading=false;return;}
   selected={kind,id:Number(review.dataset.id)};
-  requestRow=null;
+  requestRow=null;eligibleShortages=[];shortageContextLoading=true;
+  if($('bbShortageBox')){$('bbShortageBox').hidden=true;$('bbShortageBox').replaceChildren()}
+  const context=selected;
   setTimeout(async()=>{
     try{
-      requestRow=await loadRequest(selected.kind,selected.id);
-      ensureBox();
+      const row=await loadRequest(context.kind,context.id);
+      if(selected!==context)return;
+      requestRow=row;ensureBox();
+      if(context.kind==='payment'&&row?.currency==='USD'){
+        try{const d=await rpc('bb_cash_shortage_list_v1',{p_staff_id:row.staffId});if(selected!==context)return;renderShortageBox((d.shortages||[]).filter(r=>num(r.eligible)>0));}catch(error){if(selected===context)console.warn('Cash shortage list:',error)}
+      }
       showForMethod(true);
     }catch(error){
       console.warn('BIG BROTHER actual cash request context:',error);
-    }
+    }finally{if(selected===context)shortageContextLoading=false}
   },30);
 },true);
 
 document.addEventListener('click',async event=>{
   const btn=event.target.closest?.('#approveBtn');
-  if(!btn||!selected||!requestRow)return;
-  if(clean($('paymentMethod')?.value).toLowerCase()!=='cash')return;
+  if(!btn||!selected)return;
+  if(shortageContextLoading){event.preventDefault();event.stopImmediatePropagation();$('modalStatus').textContent='Loading payment and shortage details…';return}
+  if(!requestRow)return;
+  const method=clean($('paymentMethod')?.value),isCash=method.toLowerCase()==='cash',settlements=selected.kind==='payment'?selectedShortages():[];
+  if(!isCash&&!settlements.length)return;
 
   event.preventDefault();
   event.stopPropagation();
@@ -252,8 +300,11 @@ document.addEventListener('click',async event=>{
   if(status){status.textContent='';status.classList.remove('error')}
 
   try{
-    const a=validate();
-    const method='Cash';
+    if(settlements.length){
+      if(settlements.some(x=>!x.closeId||!Number.isFinite(x.amount)||x.amount<=0||x.amount>x.max||Math.abs(x.amount*100-Math.round(x.amount*100))>1e-6)||target().amount<=0)throw Error('Enter valid authorized amounts leaving a positive net payout.');
+      if(!$('bbShortageConfirm')?.checked)throw Error('Confirm documented lawful recovery and the actual net payout.');
+    }
+    const a=isCash?validate():{usd:0,khr:0,rate:num($('exchangeRate')?.value)||1};
     const ref=clean($('referenceNo')?.value)||null;
     const note=clean($('adminNote')?.value)||null;
     let result;
@@ -272,6 +323,8 @@ document.addEventListener('click',async event=>{
         p_reference_no:ref,
         p_admin_note:note
       });
+    }else if(settlements.length){
+      result=await rpc('bb_staff_relation_admin_decide_payment_v3',{p_request_id:selected.id,p_payment_method:method,p_exchange_rate:a.rate||1,p_actual_cash_usd:a.usd,p_actual_cash_khr:a.khr,p_reference_no:ref,p_admin_note:note,p_shortages:settlements.map(({closeId,amount})=>({closeId,amount})),p_recovery_confirmed:true});
     }else{
       result=await rpc('bb_staff_relation_admin_decide_payment_v2',{
         p_request_id:selected.id,
@@ -288,8 +341,7 @@ document.addEventListener('click',async event=>{
     if(status){
       status.textContent=
         (result.requestNo||'Request')+' '+(result.status||'APPROVED')+
-        ' · Cash paid $'+num(result.actualCashUSD).toFixed(2)+
-        ' + ៛'+Math.round(num(result.actualCashKHR)).toLocaleString('en-US');
+        (settlements.length?' · Net paid '+fmt(result.netPaidAmount,'USD')+' · Shortage −'+fmt(result.shortageSettlementUSD,'USD'):' · Cash paid $'+num(result.actualCashUSD).toFixed(2)+' + ៛'+Math.round(num(result.actualCashKHR)).toLocaleString('en-US'));
       status.classList.remove('error');
     }
     await loadBalances();
@@ -311,9 +363,9 @@ document.addEventListener('click',async event=>{
 },true);
 
 function boot(){
-  ensureBox();
+  ensureBox();const anchor=$('refreshBtn');if(anchor&&!$('bbShortageReviewBtn')){const b=document.createElement('button');b.id='bbShortageReviewBtn';b.type='button';b.className='btn secondary';b.textContent='Cash Shortages';b.onclick=openShortageReview;anchor.before(b);}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 
-window.BB_STAFF_ACTUAL_CASH_BUILD='20260926-v1';
+window.BB_STAFF_ACTUAL_CASH_BUILD='20260926-v1-shortage1';
 })();

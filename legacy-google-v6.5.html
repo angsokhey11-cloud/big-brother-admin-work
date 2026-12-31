@@ -1956,6 +1956,8 @@ function openPendingDailyCashReview(requestId){
       <strong>Net expected handover:</strong> ${money(r.expectedUSD,"USD")}`+
       deductionRows.map(x=>`<div class="dc-info-row"><span>${esc(adminDateShown(x.date))} · ${esc(x.id)} · ${esc(x.label)}${x.sources?" · "+esc(x.sources):""}</span><strong>−${nativeAmount(x.amount,x.currency)}</strong></div>`).join("");
   }
+  if(num(r.shortageUSD)>0)$("dcReviewTotals").innerHTML+=`<hr><strong style="color:#a4262c">Cash shortage: −${money(r.shortageUSD,"USD")}</strong><br>${esc(r.shortageReason||r.note||"")}<br>Accept actual cash only and open shortage for separate review. No automatic deduction.`;
+  $("dcAcceptBtn").textContent=num(r.shortageUSD)>0?"Accept with shortage":"✓ Accept";
   $("dcInfoSalesman").textContent=first.salesperson||r.salesman||"-";
   $("dcReviewInfo").textContent=`${r.requestId} · ${first.salesperson||r.salesman||"-"} · ${r.invoiceCount} Cash invoices`;
 
@@ -1983,7 +1985,7 @@ async function acceptPendingDailyCash(){
   if(!currentDailyCashCollectionRequest)return;
   const r=currentDailyCashCollectionRequest;
 
-  const message=r.closeMethod==="Deposit to Company Bank"
+  const message=num(r.shortageUSD)>0?`Accept actual cash and record ${money(r.shortageUSD,"USD")} shortage for separate review? No staff deduction is authorized.`:r.closeMethod==="Deposit to Company Bank"
     ? `Accept ${r.requestId} and record the direct company-bank deposit?`
     : `Accept ${r.requestId} and add the physical USD/KHR to Cash Vault?`;
 
@@ -2002,7 +2004,7 @@ async function acceptPendingDailyCash(){
       action:"dccApproveRequest",
       requestData:JSON.stringify({
         sessionToken,
-        requestId:r.requestId
+        requestId:r.requestId,acceptShortage:num(r.shortageUSD)>0
       })
     });
 
