@@ -3,6 +3,8 @@
    Batch Earning / Driver Allowance approvals are earnings approvals, not payouts. */
 (function(){
 'use strict';
+if(window.BBStaffRequestCashSettlementInitialized)return;
+window.BBStaffRequestCashSettlementInitialized=true;
 
 const $=id=>document.getElementById(id);
 const clean=v=>String(v==null?'':v).trim();
@@ -10,7 +12,7 @@ const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
 
 let selected=null;
 let requestRow=null;
-let balanceLoading=false,eligibleShortages=[],shortageContextLoading=false;
+let balanceLoading=false,eligibleShortages=[],shortageContextLoading=false,shortageContextError='';
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const day=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+'-'+m[1]:String(v||'')};
 const dateRange=r=>day(r.saleFrom)+(r.saleTo&&r.saleTo!==r.saleFrom?' – '+day(r.saleTo):'');
@@ -57,6 +59,7 @@ async function ensureSession(){
   return s;
 }
 async function rpc(name,args={}){
+  if(window.BBStaffRequestRpc)return window.BBStaffRequestRpc(name,args);
   const cfg=pageConfig();
   let s=await ensureSession();
   async function call(){
@@ -257,35 +260,51 @@ async function loadRequest(kind,id){
   return list.find(r=>Number(kind==='special'?r.advanceRequestId:r.requestId)===Number(id))||null;
 }
 
-document.addEventListener('click',event=>{
-  const review=event.target.closest?.('.review[data-kind][data-id]');
-  if(!review)return;
-  const kind=clean(review.dataset.kind);
-  if(kind!=='special'&&kind!=='payment'){selected=null;requestRow=null;eligibleShortages=[];shortageContextLoading=false;return;}
-  selected={kind,id:Number(review.dataset.id)};
-  requestRow=null;eligibleShortages=[];shortageContextLoading=true;
+function resetReviewContext(){
+  selected=null;requestRow=null;eligibleShortages=[];shortageContextLoading=false;shortageContextError='';
   if($('bbShortageBox')){$('bbShortageBox').hidden=true;$('bbShortageBox').replaceChildren()}
-  const context=selected;
-  setTimeout(async()=>{
-    try{
-      const row=await loadRequest(context.kind,context.id);
+}
+async function startReviewContext(kind,id,row){
+  resetReviewContext();
+  if(!['special','payment'].includes(kind))return;
+  const context={kind,id:Number(id)};selected=context;shortageContextLoading=true;
+  try{
+    // The authoritative list has already loaded this row. Avoid a second list request
+    // racing with another approval or the first page refresh.
+    const resolved=row||await loadRequest(context.kind,context.id);
+    if(selected!==context)return;
+    if(!resolved)throw Error('Request is no longer available. Close and refresh.');
+    requestRow=resolved;ensureBox();
+    if(context.kind==='payment'&&resolved.currency==='USD'){
+      const d=await rpc('bb_cash_shortage_list_v1',{p_staff_id:resolved.staffId});
       if(selected!==context)return;
-      requestRow=row;ensureBox();
-      if(context.kind==='payment'&&row?.currency==='USD'){
-        try{const d=await rpc('bb_cash_shortage_list_v1',{p_staff_id:row.staffId});if(selected!==context)return;renderShortageBox((d.shortages||[]).filter(r=>num(r.eligible)>0));}catch(error){if(selected===context)console.warn('Cash shortage list:',error)}
-      }
-      showForMethod(true);
-    }catch(error){
-      console.warn('BIG BROTHER actual cash request context:',error);
-    }finally{if(selected===context)shortageContextLoading=false}
-  },30);
+      renderShortageBox((d.shortages||[]).filter(r=>num(r.eligible)>0));
+    }
+    showForMethod(true);
+  }catch(error){
+    if(selected!==context)return;
+    shortageContextError=error?.message||String(error);
+    const status=$('modalStatus');if(status){status.textContent='Unable to load payment details: '+shortageContextError+'. Close and reopen Review to retry.';status.classList.add('error');}
+  }finally{if(selected===context)shortageContextLoading=false}
+}
+document.addEventListener('bb-staff-request-review',event=>{
+  const {kind,id,row}=event.detail||{};void startReviewContext(kind,id,row);
+});
+document.addEventListener('bb-staff-request-closed',resetReviewContext);
+// Backward compatibility for cached source pages from before the core review event.
+if(!window.BB_STAFF_REQUEST_CORE_BUILD)document.addEventListener('click',event=>{
+  const review=event.target.closest?.('.review[data-kind][data-id]');
+  if(review)setTimeout(()=>void startReviewContext(clean(review.dataset.kind),review.dataset.id,null),0);
 },true);
 
 document.addEventListener('click',async event=>{
   const btn=event.target.closest?.('#approveBtn');
   if(!btn||!selected)return;
-  if(shortageContextLoading){event.preventDefault();event.stopImmediatePropagation();$('modalStatus').textContent='Loading payment and shortage details…';return}
-  if(!requestRow)return;
+  if(shortageContextLoading||shortageContextError||!requestRow){
+    event.preventDefault();event.stopImmediatePropagation();
+    const status=$('modalStatus');if(status){status.textContent=shortageContextLoading?'Loading payment and shortage details…':'Unable to verify payment details. Close and reopen Review to retry.';status.classList.toggle('error',!shortageContextLoading);}
+    return;
+  }
   const method=clean($('paymentMethod')?.value),isCash=method.toLowerCase()==='cash',settlements=selected.kind==='payment'?selectedShortages():[];
   if(!isCash&&!settlements.length)return;
 
@@ -347,8 +366,8 @@ document.addEventListener('click',async event=>{
     await loadBalances();
     setTimeout(()=>{
       const modal=$('modal');
-      if(modal)modal.hidden=true;
-      selected=null;requestRow=null;
+      if(window.BBStaffRequestCloseReview)window.BBStaffRequestCloseReview();
+      else{if(modal)modal.hidden=true;resetReviewContext();}
       $('refreshBtn')?.click();
     },700);
   }catch(error){
@@ -363,9 +382,16 @@ document.addEventListener('click',async event=>{
 },true);
 
 function boot(){
-  ensureBox();const anchor=$('refreshBtn');if(anchor&&!$('bbShortageReviewBtn')){const b=document.createElement('button');b.id='bbShortageReviewBtn';b.type='button';b.className='btn secondary';b.textContent='Cash Shortages';b.onclick=openShortageReview;anchor.before(b);}
+  ensureBox();
+  let button=$('bbShortageReviewBtn');
+  if(!button){
+    const tabs=document.querySelector('.tabs');if(!tabs)return;
+    button=document.createElement('button');button.id='bbShortageReviewBtn';button.type='button';button.className='tab bb-shortage-action';button.textContent='Cash Shortages';button.setAttribute('aria-haspopup','dialog');tabs.appendChild(button);
+  }
+  button.onclick=openShortageReview;
+  window.BBStaffRequestCashSettlementReady=true;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 
-window.BB_STAFF_ACTUAL_CASH_BUILD='20260926-v1-shortage1';
+window.BB_STAFF_ACTUAL_CASH_BUILD='20270101-review2';
 })();

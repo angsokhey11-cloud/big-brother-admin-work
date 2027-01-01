@@ -4,7 +4,7 @@
 <body><div id="state" class="loading">Loading Staff Request…</div>
 <script>
 (async()=>{
-  const u=new URL('./staff-request.html',location.href);u.search=new URLSearchParams(location.search);u.searchParams.set('accounting','v2');u.searchParams.set('_src','20260913-2');
+  const u=new URL('./staff-request.html',location.href);u.search=new URLSearchParams(location.search);u.searchParams.set('accounting','v2');u.searchParams.set('_src','20270101-review2');
   const r=await fetch(u.toString(),{cache:'no-store'});if(!r.ok)throw new Error('Could not load Staff Request source.');
   let h=await r.text();
   h=h.replace('Approving a Staff Payment or Salary Advance creates a PAID Staff Expense automatically. Rejecting a payment returns its earnings to Available. Existing decisions cannot be approved twice.','Approving a Staff Payment creates separate PAID Operating Expenses by earning type: Sale Incentive, Driver Allowance, Staff (Leave Allowance), and Salary Expense. Salary Advance creates NO Expense; it only reduces Remaining Salary until the final monthly salary payment is completed. Payment method/reference on an advance are stored only as advance details. Rejecting a payment returns its earnings to Available. Existing decisions cannot be approved twice.');

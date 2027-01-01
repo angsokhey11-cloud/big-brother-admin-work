@@ -1,0 +1,29 @@
+name: Staff Request startup regression
+on:
+  push:
+    branches: [staff-request-startup-review, main]
+    paths:
+      - 'staff-request*.html'
+      - 'staff-request*.js'
+      - 'staff-request*.css'
+      - 'index.html'
+      - 'batch-earning-review-v1.js'
+      - 'driver-allowance-request-v1.js'
+      - 'tests/staff-request-startup.cjs'
+      - '.github/workflows/staff-request-startup-regression.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/staff-request-startup.cjs

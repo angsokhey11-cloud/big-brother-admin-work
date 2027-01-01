@@ -9,7 +9,7 @@
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}body{padding:18px}body.embed{padding:10px}.app{max-width:1550px;margin:0 auto}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
 .hero{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}.hero h1{margin:0;color:var(--navy);font-size:24px}.hero p{margin:5px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid #c9d8ec;border-radius:999px;padding:8px 12px;background:#edf5ff;color:#245da8;font-size:10px;font-weight:900}.actions{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:9px 13px;min-height:40px;font-size:11px;font-weight:900}.secondary{background:#e8eef6;color:#345572}.primary{background:var(--navy);color:#fff}.success{background:var(--greenbg);color:var(--green)}.danger{background:var(--redbg);color:var(--red)}
 .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}.sum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow)}.sum small{display:block;color:var(--muted);font-size:8px;font-weight:900;text-transform:uppercase}.sum strong{display:block;margin-top:6px;color:var(--navy);font-size:22px}.sum .sub{margin-top:4px;color:var(--muted);font-size:9px}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tab{border:1px solid #cbd8e7;border-radius:999px;background:#fff;color:#345572;padding:9px 13px;font-size:11px;font-weight:900}.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}.card-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:#fbfcfe}.card-head strong{color:var(--navy);font-size:14px}.card-head span{color:var(--muted);font-size:10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1050px}th,td{padding:10px 9px;border-bottom:1px solid #e6edf5;text-align:left;font-size:10px;vertical-align:top}th{background:#f7f9fc;color:#53657a;font-size:9px;font-weight:900;text-transform:uppercase;position:sticky;top:0}.money{text-align:right;font-variant-numeric:tabular-nums}.empty{text-align:center!important;color:var(--muted);padding:28px!important}.badge{display:inline-flex;border-radius:999px;padding:5px 8px;font-size:8px;font-weight:900}.pending{background:var(--orangebg);color:var(--orange)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tab{border:1px solid #cbd8e7;border-radius:999px;background:#fff;color:#345572;padding:9px 13px;font-size:11px;font-weight:900}.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}.tab.bb-shortage-action{background:#fff6ec;border-color:#edd6b8;color:#925011}.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}.card-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:#fbfcfe}.card-head strong{color:var(--navy);font-size:14px}.card-head span{color:var(--muted);font-size:10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1050px}th,td{padding:10px 9px;border-bottom:1px solid #e6edf5;text-align:left;font-size:10px;vertical-align:top}th{background:#f7f9fc;color:#53657a;font-size:9px;font-weight:900;text-transform:uppercase;position:sticky;top:0}.money{text-align:right;font-variant-numeric:tabular-nums}.empty{text-align:center!important;color:var(--muted);padding:28px!important}.badge{display:inline-flex;border-radius:999px;padding:5px 8px;font-size:8px;font-weight:900}.pending{background:var(--orangebg);color:var(--orange)}
 .review{border:0;background:#edf5ff;color:#245da8;border-radius:8px;padding:7px 10px;font-weight:900;font-size:10px}
 .modal{position:fixed;inset:0;background:rgba(14,31,50,.62);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}.modal[hidden]{display:none}.modalbox{width:min(920px,96vw);max-height:94vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 25px 70px rgba(0,0,0,.25)}.modalhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}.modalhead h2{margin:0;color:var(--navy);font-size:20px}.modalhead p{margin:4px 0 0;color:var(--muted);font-size:11px}.close{border:0;background:#eef2f7;width:34px;height:34px;border-radius:50%;font-size:18px}.modalbody{padding:16px 18px}
 .info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}.ibox{border:1px solid #dde6ef;border-radius:9px;background:#f9fbfd;padding:10px}.ibox small{display:block;color:var(--muted);font-size:8px;font-weight:900;text-transform:uppercase}.ibox strong{display:block;margin-top:4px;color:var(--navy);font-size:15px}
@@ -85,6 +85,7 @@
       <button class="tab active" data-tab="special">⭐ Salary Advance <span id="specialTabCount"></span></button>
       <button class="tab" data-tab="payment">💰 Payment Request <span id="paymentTabCount"></span></button>
       <button class="tab" data-tab="leave">🏖️ Leave Request <span id="leaveTabCount"></span></button>
+      <button class="tab bb-shortage-action" id="bbShortageReviewBtn" type="button" aria-haspopup="dialog">Cash Shortages</button>
     </div>
     <section id="tab-special" class="panel active"><div class="card"><div class="card-head"><strong>Salary Advance Requests</strong><span>Approve full or smaller amount</span></div><div class="tablewrap"><table><thead><tr><th>Request</th><th>Staff</th><th>Salary Month</th><th class="money">Gross</th><th class="money">Approved Before</th><th class="money">Remaining</th><th class="money">Requested</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody id="specialRows"></tbody></table></div></div></section>
     <section id="tab-payment" class="panel"><div class="card"><div class="card-head"><strong>Staff Payment Requests</strong><span>Sales Incentive, Driver Allowance, Salary & Special Allowance</span></div><div class="tablewrap"><table><thead><tr><th>Request</th><th>Staff</th><th>Requested At</th><th>Items</th><th class="money">Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div></section>
@@ -121,7 +122,8 @@
 const SUPABASE_URL='https://sjfhlaclgmkwwofzstok.supabase.co';
 const SUPABASE_KEY='sb_publishable_w762jR65CWwlO30fKQsYOw_6L9grx8S';
 const SESSION_KEY='BB_SUPABASE_DEV_SESSION_V1';
-let session=null,data=null,current=null;
+let session=null,data=null,current=null,sessionRefresh=null,loadInFlight=null,lastRenderKey=null;
+window.BB_STAFF_REQUEST_CORE_BUILD="20270101-review2";
 const $=id=>document.getElementById(id), clean=v=>String(v==null?'':v).trim(), num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed');
 function money(v,c='USD'){return clean(c).toUpperCase()==='KHR'?'៛'+num(v).toLocaleString('en-US',{maximumFractionDigits:0}):'$'+num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -132,9 +134,19 @@ function labelType(v){return clean(v).replaceAll('_',' ').replace(/\b\w/g,c=>c.t
 function readSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch(_){return null}}
 function saveSession(v){session=v||null;try{if(!v){localStorage.removeItem(SESSION_KEY);return}if(!v.expires_at&&v.expires_in)v.expires_at=Math.floor(Date.now()/1000)+Number(v.expires_in);localStorage.setItem(SESSION_KEY,JSON.stringify(v))}catch(_){}}
 async function parse(r){const t=await r.text();let b={};try{b=t?JSON.parse(t):{}}catch(_){b={message:t}}if(!r.ok)throw new Error(b.message||b.error_description||b.error||`Supabase request failed (${r.status})`);return b}
-async function refreshSession(){const c=readSession();if(!c?.refresh_token)throw new Error('Please sign in to BIG BROTHER Dashboard first.');const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.refresh_token}),cache:'no-store'});const n=await parse(r);saveSession(n);return n}
-async function ensureSession(){session=readSession();if(!session?.access_token)throw new Error('Please sign in to BIG BROTHER Dashboard first.');const now=Math.floor(Date.now()/1000);if(session.expires_at&&Number(session.expires_at)<now+45)await refreshSession()}
-async function rpc(name,args={}){await ensureSession();async function call(){return fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'})}let r=await call();if(r.status===401){await refreshSession();r=await call()}return parse(r)}
+async function refreshSession(failedToken){
+  const c=readSession();
+  if(failedToken&&c?.access_token&&c.access_token!==failedToken){session=c;return c;}
+  if(sessionRefresh)return sessionRefresh;
+  if(!c?.refresh_token)throw new Error('Please sign in to BIG BROTHER Dashboard first.');
+  sessionRefresh=(async()=>{const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.refresh_token}),cache:'no-store'});const n=await parse(r);saveSession(n);return n;})();
+  try{return await sessionRefresh}finally{sessionRefresh=null}
+}
+async function ensureSession(){session=readSession();if(!session?.access_token)throw new Error('Please sign in to BIG BROTHER Dashboard first.');const now=Math.floor(Date.now()/1000);if(session.expires_at&&Number(session.expires_at)<now+45)await refreshSession();return session}
+async function rpc(name,args={}){let token=(await ensureSession()).access_token;async function call(){return fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store'})}let r=await call();if(r.status===401){token=(await refreshSession(token)).access_token;r=await call()}return parse(r)}
+// The three approval queues share one session refresh, including initial load.
+window.BBStaffRequestRpc=rpc;
+window.bbStaffRequestReviewOpen=()=>!!document.querySelector('.modal:not([hidden]),#bbShortageReview[open]');
 function setStatus(msg,err=false){$('modalStatus').textContent=clean(msg);$('modalStatus').classList.toggle('error',!!err)}
 function busy(b,on,text){if(on){b.dataset.old=b.textContent;b.textContent=text;b.disabled=true}else{b.textContent=b.dataset.old||b.textContent;b.disabled=false}}
 function info(label,value){return `<div class="ibox"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`}
@@ -158,32 +170,33 @@ function render(){
   $('specialRows').innerHTML=s.length?s.map(r=>`<tr><td><strong>${esc(r.requestNo)}</strong><br>${esc(date(r.requestedAt))}</td><td><strong>${esc(r.staffName)}</strong><br>${esc(r.staffId)}</td><td>${esc(month(r.salaryMonth))}</td><td class="money">${esc(money(r.grossSalary,r.currency))}</td><td class="money">${esc(money(r.approvedBefore,r.currency))}</td><td class="money"><strong>${esc(money(r.remainingBeforeApproval,r.currency))}</strong></td><td class="money"><strong>${esc(money(r.requestedAmount,r.currency))}</strong></td><td>${esc(r.reason||'-')}</td><td><span class="badge pending">PENDING</span></td><td><button class="review" data-kind="special" data-id="${r.advanceRequestId}">Review</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">No pending Salary Advance request.</td></tr>';
   $('paymentRows').innerHTML=p.length?p.map(r=>`<tr><td><strong>${esc(r.requestNo)}</strong></td><td><strong>${esc(r.staffName)}</strong><br>${esc(r.staffId)}</td><td>${esc(date(r.requestedAt))}</td><td>${esc((r.items||[]).map(x=>labelType(x.earningType)).join(', ')||'-')}</td><td class="money"><strong>${esc(money(r.requestedAmount,r.currency))}</strong></td><td><span class="badge pending">REQUESTED</span></td><td><button class="review" data-kind="payment" data-id="${r.requestId}">Review</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No pending Staff Payment request.</td></tr>';
   $('leaveRows').innerHTML=l.length?l.map(r=>`<tr><td><strong>${esc(r.requestNo)}</strong><br>${esc(date(r.requestedAt))}</td><td><strong>${esc(r.staffName)}</strong><br>${esc(r.staffId)}</td><td>${esc(date(r.leaveFrom))}</td><td>${esc(date(r.leaveTo))}</td><td>${esc(r.leaveDays)}</td><td>${esc(r.reason||'-')}</td><td><span class="badge pending">PENDING</span></td><td><button class="review" data-kind="leave" data-id="${r.leaveRequestId}">Review</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">No pending Leave request.</td></tr>';
-  document.querySelectorAll('.review').forEach(b=>b.onclick=()=>openReview(b.dataset.kind,Number(b.dataset.id)));
+  // The core handles only its own Review buttons via one delegated listener. Modular queues keep their handlers.
 }
 
 async function load(showLoader=true){
-  try{
-    if(showLoader){
-      $('loading').hidden=false;
-      $('main').hidden=true;
-    }
-    $('errorBox').hidden=true;
-    data=await rpc('bb_staff_relation_admin_requests',{p_limit:200});
-    if(!data?.success)throw new Error('Could not load Staff Requests.');
-    render();
-    if((data?.paymentRequests||[]).length&&!locationsAttempted)void loadLocationNames();
-    $('loading').hidden=true;
-    $('main').hidden=false;
-  }catch(e){
-    if(showLoader){
+  if(!showLoader&&window.bbStaffRequestReviewOpen())return;
+  if(loadInFlight)return loadInFlight;
+  const first=!data;
+  if(first){$('loading').hidden=false;$('main').hidden=true;}
+  $('errorBox').hidden=true;
+  loadInFlight=(async()=>{
+    try{
+      const next=await rpc('bb_staff_relation_admin_requests',{p_limit:200});
+      if(!next?.success)throw new Error('Could not load Staff Requests.');
+      if(!first&&window.bbStaffRequestReviewOpen())return;
+      const key=JSON.stringify([next.counts,next.specialRequests,next.paymentRequests,next.leaveRequests]);
+      data=next;
+      if(key!==lastRenderKey){render();lastRenderKey=key;}
+      if((data?.paymentRequests||[]).length&&!locationsAttempted)void loadLocationNames();
+      $('loading').hidden=true;$('main').hidden=false;
+    }catch(e){
       $('loading').hidden=true;
-      $('main').hidden=true;
-      $('errorBox').textContent=e.message||e;
-      $('errorBox').hidden=false;
-    }else{
-      console.warn('Staff Request silent refresh:',e);
+      if(first)$('main').hidden=true;
+      if(first||showLoader){$('errorBox').textContent=e.message||e;$('errorBox').hidden=false;}
+      else console.warn('Staff Request silent refresh:',e);
     }
-  }
+  })();
+  try{return await loadInFlight}finally{loadInFlight=null}
 }
 
 
@@ -282,11 +295,13 @@ function showPaymentDetails(r){
 }
 
 function openReview(kind,id){
-  current={kind,id};let r;
+  if(!data||!Number.isFinite(id))return;let r;
   if(kind==='special')r=(data.specialRequests||[]).find(x=>Number(x.advanceRequestId)===id);
   if(kind==='payment')r=(data.paymentRequests||[]).find(x=>Number(x.requestId)===id);
   if(kind==='leave')r=(data.leaveRequests||[]).find(x=>Number(x.leaveRequestId)===id);
   if(!r)return;
+  if(kind!=='leave'&&!window.BBStaffRequestCashSettlementReady){$('errorBox').textContent='Payment review is not ready. Reload Staff Request if this persists.';$('errorBox').hidden=false;return;}
+  current={kind,id};
   $('modalTitle').textContent=(kind==='special'?'⭐ Salary Advance':kind==='payment'?'💰 Staff Payment':'🏖️ Leave Request')+' — '+r.requestNo;
   $('modalSub').textContent=(r.staffName||r.staffId)+' • '+(r.staffId||'');
   $('paymentFields').style.display=kind==='leave'?'none':'';
@@ -298,9 +313,12 @@ function openReview(kind,id){
   else if(kind==='payment'){$('modalInfo').innerHTML=info('Requested',money(r.requestedAmount,r.currency))+info('Items',(r.items||[]).length+' earning(s)')+info('Requested At',date(r.requestedAt));showPaymentDetails(r)}
   else $('modalInfo').innerHTML=info('Leave From',date(r.leaveFrom))+info('Leave To',date(r.leaveTo))+info('Leave Days',String(r.leaveDays))+info('Reason',r.reason||'-');
   $('modal').hidden=false;
+  document.dispatchEvent(new CustomEvent('bb-staff-request-review',{detail:{kind,id,row:r}}));
 }
 
-function close(){if(!$('approveBtn').disabled&&!$('rejectBtn').disabled){$('modal').hidden=true;current=null}}
+function clearReview(){$('modal').hidden=true;current=null;document.dispatchEvent(new Event('bb-staff-request-closed'));}
+window.BBStaffRequestCloseReview=clearReview;
+function close(){if(!$('approveBtn').disabled&&!$('rejectBtn').disabled)clearReview()}
 async function decide(action){
   if(!current)return;const approve=$('approveBtn'),reject=$('rejectBtn');
   busy(approve,true,action==='APPROVE'?'Approving...':'Please wait...');busy(reject,true,action==='REJECT'?'Rejecting...':'Please wait...');setStatus('');
@@ -315,12 +333,17 @@ async function decide(action){
       result=await rpc('bb_staff_relation_admin_decide_leave',{p_leave_request_id:current.id,p_action:action,p_admin_note:clean($('adminNote').value)||null});
     }
     setStatus(`${result.requestNo||'Request'} ${result.status||action} successfully.`);
-    setTimeout(async()=>{$('modal').hidden=true;current=null;await load()},650);
+    setTimeout(async()=>{clearReview();await load()},650);
   }catch(e){setStatus(e.message||e,true)}
   finally{busy(approve,false);busy(reject,false)}
 }
 $('refreshBtn').onclick=()=>load(true);$('closeBtn').onclick=close;$('modal').onclick=e=>{if(e.target===$('modal'))close()};$('approveBtn').onclick=()=>decide('APPROVE');$('rejectBtn').onclick=()=>decide('REJECT');
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('tab-'+b.dataset.tab).classList.add('active')});
+$('main').addEventListener('click',event=>{
+  const button=event.target.closest?.('button.review[data-kind][data-id]');
+  if(!button||!['special','payment','leave'].includes(button.dataset.kind))return;
+  openReview(button.dataset.kind,Number(button.dataset.id));
+});
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('tab-'+b.dataset.tab).classList.add('active')});
 
 const BB_STAFF_REQUEST_DESKTOP =
   new URLSearchParams(location.search).get('desktop')==='1';
@@ -345,10 +368,11 @@ if(BB_STAFF_REQUEST_DESKTOP){
   setInterval(bbDesktopStaffRequestRefresh,10000);
 }
 
-load(true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>load(true),{once:true});else load(true);
 })();
 </script>
-<script src="batch-earning-review-v1.js?v=20261106-hide-approved-driver-allowance-v2"></script>
-<script src="driver-allowance-request-v1.js?v=20261103-pending1"></script>
+<script src="batch-earning-review-v1.js?v=20270101-review2"></script>
+<script src="driver-allowance-request-v1.js?v=20270101-review2"></script>
+<script src="staff-request-cash-settlement-v1.js?v=20270101-review2"></script>
 </body>
 </html>

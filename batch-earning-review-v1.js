@@ -21,7 +21,7 @@ function saveSession(v){session=v||null;try{if(!v){localStorage.removeItem(SESSI
 async function parse(r){const t=await r.text();let d={};try{d=t?JSON.parse(t):{}}catch(_){d={message:t}}if(!r.ok)throw new Error(d.message||d.error_description||d.error||('Database request failed ('+r.status+')'));return d}
 async function refreshSession(){const c=readSession();if(!c?.refresh_token)throw new Error('Please sign in to BIG BROTHER Dashboard first.');const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.refresh_token}),cache:'no-store'});const n=await parse(r);saveSession(n);return n}
 async function ensureSession(){session=readSession();if(!session?.access_token)throw new Error('Please sign in to BIG BROTHER Dashboard first.');if(session.expires_at&&Number(session.expires_at)<Math.floor(Date.now()/1000)+45)await refreshSession();return session}
-async function rpc(fn,args={}){await ensureSession();const call=()=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(args||{}),cache:'no-store'});let r=await call();if(r.status===401){await refreshSession();r=await call()}return parse(r)}
+async function rpc(fn,args={}){if(window.BBStaffRequestRpc)return window.BBStaffRequestRpc(fn,args);await ensureSession();const call=()=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(args||{}),cache:'no-store'});let r=await call();if(r.status===401){await refreshSession();r=await call()}return parse(r)}
 
 function injectStyle(){
   if($('bb-batch-earning-style'))return;
@@ -72,12 +72,15 @@ function injectModal(){
 
 function renderRows(){
   const rows=Array.isArray(payload?.reviews)?payload.reviews:[];const body=$('batchEarningRows');if(!body)return;
+  const key=JSON.stringify(rows);if(body.bbBerRenderKey===key)return;body.bbBerRenderKey=key;
   body.innerHTML=rows.length?rows.map(r=>{const c=r.calculation||{},eligible=r.incentiveMode==='SALESPERSON_ASSIGNED';return `<tr><td><strong>${esc(r.reviewNo)}</strong><br>${esc(date(r.createdAt))}</td><td><strong>${esc(r.batchId)}</strong><br>${esc(date(r.batchDate))} · ${esc(r.locationCode)}</td><td><strong>${esc(r.salesmanName||'No Salesperson')}</strong><br>🚚 ${esc(r.driver1Name)}${r.driver2StaffId?' · 🚚 '+esc(r.driver2Name):''}</td><td class="money"><strong>${money(c.netSaleUSD)}</strong><br>${Number(c.invoiceCount||0)} invoice(s)</td><td class="money"><strong>${money(c.calculatedIncentive)}</strong><br>${num(c.incentiveRatePercent).toFixed(2)}%</td><td><span class="badge ${eligible?'approved':'pending'}">${eligible?'INCENTIVE ELIGIBLE':'DRIVER CARRY'}</span></td><td><button class="review bb-ber-review" data-id="${r.reviewId}" type="button">Review</button></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">No pending Batch Earning Review.</td></tr>';
-  body.querySelectorAll('.bb-ber-review').forEach(b=>b.onclick=()=>openModal(Number(b.dataset.id)));
+  if(!body.dataset.bbBerDelegated){body.dataset.bbBerDelegated='1';body.addEventListener('click',e=>{const b=e.target.closest?.('button.bb-ber-review[data-id]');if(b)openModal(Number(b.dataset.id))});}
 }
 
+let loadInFlight=null;
 async function load(){
-  try{
+  if(loadInFlight)return loadInFlight;
+  loadInFlight=(async()=>{try{
     injectUI();
     const ber=await rpc('bb_staff_relation_admin_batch_earning_reviews',{p_limit:200});
     payload=ber?.success?ber:{reviews:[],count:0};const c=Number(payload.count||0);
@@ -85,7 +88,8 @@ async function load(){
     if($('batchEarningTabCount'))$('batchEarningTabCount').textContent=c?'('+c+')':'';
     window.bbStaffRequestRecalculatePendingTotal?.();
     renderRows();
-  }catch(e){console.error('Batch Earning Review:',e);const body=$('batchEarningRows');if(body)body.innerHTML='<tr><td colspan="7" class="empty">'+esc(e?.message||String(e))+'</td></tr>'}
+  }catch(e){console.error('Batch Earning Review:',e);const body=$('batchEarningRows');if(body){body.bbBerRenderKey=null;body.innerHTML='<tr><td colspan="7" class="empty">'+esc(e?.message||String(e))+'</td></tr>'}}})();
+ try{return await loadInFlight}finally{loadInFlight=null}
 }
 
 function decision(){return document.querySelector('input[name="bbBerDecision"]:checked')?.value||'APPROVE'}
@@ -202,7 +206,7 @@ function boot(){
     let busy=false;
 
     async function refreshDesktop(){
-      if(busy||document.visibilityState==='hidden')return;
+      if(busy||document.visibilityState==='hidden'||window.bbStaffRequestReviewOpen?.())return;
       busy=true;
       try{
         await load();
@@ -230,3 +234,4 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,30));else setTimeout(boot,30);
 })();
+

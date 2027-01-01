@@ -12,6 +12,7 @@ const svg=(name)=>{
   truck:'<path d="M3 7h11v10H3zM14 10h4l3 4v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
   advance:'<circle cx="12" cy="12" r="9"/><path d="M12 6v12M15.5 9c-.7-1-2-1.5-3.5-1.5-4.5 0-4.5 4.2 0 4.2s4.5 4.3 0 4.3c-1.5 0-2.8-.5-3.5-1.5"/>',
   payment:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h4"/>',
+  shortage:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12h8M3 9h18"/>',
   leave:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3"/>'
  };
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(icons[name]||icons.batch)+'</svg>';
@@ -137,13 +138,14 @@ function focusDeepLink(){
   tab?.click();
  }
  const b=match.querySelector('button.review[data-id]');
+ if(!b)return;
  const filter=$('bbMrSearch');if(filter)filter.value='';
  applyFilter();
  match.classList.add('bb-mr-focused');
  match.scrollIntoView({block:'center',behavior:'smooth'});
  // Open the existing, permission-checked review modal; never approve automatically.
- if(b)b.click();
  pendingTarget=null;
+ b.click();
  try{
   const saved=JSON.parse(sessionStorage.getItem('BB_NOTIFICATION_TARGET_V2')||'null');
   if(saved?.route==='admin-staff-request')
@@ -183,14 +185,16 @@ function init(){
   ['batchEarningTab','Batch Earnings','batch'],
   ['special','Salary Advance','advance'],
   ['payment','Payment Request','payment'],
-  ['leave','Leave Request','leave']
+  ['leave','Leave Request','leave'],
+   ['bbShortageReviewBtn','Cash Shortages','shortage']
  ];
  for(const [tabId,name,ico] of definitions){
   const b=document.createElement('button');b.type='button';
   b.className='bb-mr-shortcut';b.dataset.targetTab=tabId;
   b.innerHTML='<span class="bb-mr-shortcut-icon">'+svg(ico)+'</span><strong>'+name+'</strong>';
   b.onclick=()=>{
-   const tab=['batchEarningTab','driverAllowanceTab'].includes(tabId)?$(tabId):
+    if(tabId==='bbShortageReviewBtn'){$(tabId)?.click();return;}
+    const tab=['batchEarningTab','driverAllowanceTab'].includes(tabId)?$(tabId):
      document.querySelector('.tabs .tab[data-tab="'+tabId+'"]');
    if(tab){
     // Original hidden tabs still own the validated category switching logic.

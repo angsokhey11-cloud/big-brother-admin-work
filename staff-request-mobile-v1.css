@@ -20,7 +20,7 @@ body.bb-staff-request-mobile{
 }
 .bb-staff-request-mobile .bb-mr-section-label{font-size:12px;color:#194979;font-weight:900;margin:0 0 8px 2px}
 .bb-staff-request-mobile .bb-mr-shortcuts{
- display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:11px;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:11px;
 }
 .bb-staff-request-mobile .bb-mr-shortcut{
  min-width:0;border:1px solid var(--bbmr-border);border-radius:12px;background:#fff;
@@ -34,6 +34,7 @@ body.bb-staff-request-mobile{
 .bb-staff-request-mobile .bb-mr-shortcut:nth-child(2) .bb-mr-shortcut-icon{color:#e29a05;background:#fff3d8}
 .bb-staff-request-mobile .bb-mr-shortcut:nth-child(3) .bb-mr-shortcut-icon{color:#b67a15;background:#fff3e1}
 .bb-staff-request-mobile .bb-mr-shortcut:nth-child(4) .bb-mr-shortcut-icon{color:#7950ac;background:#f1e9ff}
+.bb-staff-request-mobile .bb-mr-shortcut[data-target-tab="bbShortageReviewBtn"] .bb-mr-shortcut-icon{color:#925011;background:#fff3e1}
 .bb-staff-request-mobile .bb-mr-shortcut svg{width:21px;height:21px}
 .bb-staff-request-mobile .bb-mr-shortcut strong{font-size:9px;line-height:1.25;overflow-wrap:anywhere}
 .bb-staff-request-mobile .bb-mr-shortcut.selected{
@@ -403,3 +404,4 @@ body.bb-staff-request-mobile{
  .bb-staff-request-mobile .bb-mr-shortcut{min-height:73px}
  .bb-staff-request-mobile .bb-mr-filterbar #refreshBtn{padding-inline:8px}
 }
+

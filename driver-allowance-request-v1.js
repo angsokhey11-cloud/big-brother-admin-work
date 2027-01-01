@@ -22,7 +22,7 @@ function saveSession(v){session=v||null;try{if(!v){localStorage.removeItem(SESSI
 async function parse(r){const t=await r.text();let d={};try{d=t?JSON.parse(t):{}}catch(_){d={message:t}}if(!r.ok)throw new Error(d.message||d.error_description||d.error||('Database request failed ('+r.status+')'));return d}
 async function refreshSession(){const c=readSession();if(!c?.refresh_token)throw new Error('Please sign in to BIG BROTHER Dashboard first.');const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.refresh_token}),cache:'no-store'});const n=await parse(r);saveSession(n);return n}
 async function ensureSession(){session=readSession();if(!session?.access_token)throw new Error('Please sign in to BIG BROTHER Dashboard first.');if(session.expires_at&&Number(session.expires_at)<Math.floor(Date.now()/1000)+45)await refreshSession();return session}
-async function rpc(fn,args={}){await ensureSession();const call=()=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(args||{}),cache:'no-store'});let r=await call();if(r.status===401){await refreshSession();r=await call()}return parse(r)}
+async function rpc(fn,args={}){if(window.BBStaffRequestRpc)return window.BBStaffRequestRpc(fn,args);await ensureSession();const call=()=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(args||{}),cache:'no-store'});let r=await call();if(r.status===401){await refreshSession();r=await call()}return parse(r)}
 
 function injectStyle(){
   if($('bb-driver-allowance-style'))return;
@@ -63,8 +63,9 @@ function injectModal(){
 function renderRows(){
   const rows=Array.isArray(payload?.requests)?payload.requests:[];
   const body=$('driverAllowanceRows');if(!body)return;
+  const key=JSON.stringify(rows);if(body.bbDaRenderKey===key)return;body.bbDaRenderKey=key;
   body.innerHTML=rows.length?rows.map(r=>`<tr><td><strong>${esc(r.requestNo)}</strong><br>${esc(date(r.createdAt))}</td><td><strong>${esc(r.batchId)}</strong><br>${esc(date(r.batchDate))} · ${esc(r.batchStatus||'-')}</td><td><strong>${esc(r.driverName)}</strong><br>${esc(r.driverStaffId)} · ${esc(r.driverRole==='DRIVER_2'?'Driver 2':'Driver 1')}</td><td><strong>${esc(r.locationName||r.locationCode)}</strong><br>${esc(r.locationCode)}</td><td class="money"><strong>${num(r.issuedQty).toLocaleString()}</strong></td><td><span class="badge pending">PENDING</span></td><td><button class="review bb-da-review" data-id="${r.allowanceRequestId}" type="button">Review</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No pending Driver Allowance request.</td></tr>';
-  body.querySelectorAll('.bb-da-review').forEach(b=>b.onclick=()=>openModal(Number(b.dataset.id)));
+  if(!body.dataset.bbDaDelegated){body.dataset.bbDaDelegated='1';body.addEventListener('click',e=>{const b=e.target.closest?.('button.bb-da-review[data-id]');if(b)openModal(Number(b.dataset.id))});}
 }
 
 async function load(){
@@ -77,7 +78,7 @@ async function load(){
     if($('driverAllowanceTabCount'))$('driverAllowanceTabCount').textContent=c?'('+c+')':'';
     window.bbStaffRequestRecalculatePendingTotal?.();
     renderRows();
-  }catch(e){console.error('Driver Allowance:',e);const body=$('driverAllowanceRows');if(body)body.innerHTML='<tr><td colspan="7" class="empty">'+esc(e?.message||String(e))+'</td></tr>'}
+  }catch(e){console.error('Driver Allowance:',e);const body=$('driverAllowanceRows');if(body){body.bbDaRenderKey=null;body.innerHTML='<tr><td colspan="7" class="empty">'+esc(e?.message||String(e))+'</td></tr>'}}
 }
 
 function openModal(id){
@@ -107,7 +108,7 @@ async function decide(action){
 
 let lastReload=0, reloadInFlight=false;
 async function refreshWhenActive(){
-  if(document.visibilityState==='hidden'||reloadInFlight)return;
+  if(document.visibilityState==='hidden'||reloadInFlight||window.bbStaffRequestReviewOpen?.())return;
   if(Date.now()-lastReload<2500)return;
   lastReload=Date.now();
   reloadInFlight=true;
@@ -129,3 +130,4 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,30));else setTimeout(boot,30);
 })();
+
