@@ -73,7 +73,7 @@ let lastParsedNotice=null,modalCustomerId='',modalSavedIdentity=null,modalIdenti
 let readerReady=false;
 let oncePayer=null;
 const ONCE_VALUE='__bb_register_once__';
-// Read-only parser port from deployed Sangha bb-bank-assistant v112 (30-Dec-2026).
+// Read-only Sangha parser port with Cambodia calendar year rollover (02-Jan-2027).
 const val=(x)=>String(x??"").trim();
 const norm=(x)=>val(x).normalize("NFKC").toLocaleLowerCase("en").replace(/[\u200b-\u200d\ufeff]/g,"").replace(/[.,\-_]+/g," ").replace(/\s+/g," ").trim();
 const amount=(x)=>Number(val(x).replace(/,/g,""));
@@ -84,6 +84,9 @@ function bankNoticeDate(raw){
   /(?:^|\n)\s*(?:transaction\s*(?:date|time)|payment\s*(?:date|time)|transfer\s*(?:date|time)|received\s*(?:date|time)|date|time)\s*[:：-]?\s*([^\n]+)/ig,
   /\bpaid\s+by\b[^\n]{0,130}\bon\s+([^\n]+)/ig
  ];
+ // Bank notifications without a year are interpreted using Cambodia's calendar.
+ const today=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+ const currentYear=Number(today.slice(0,4));
  const candidates=new Set();
  for(const pattern of patterns)for(const hit of s.matchAll(patterns[patterns.indexOf(pattern)])){
   const value=hit[1].trim();
@@ -98,14 +101,22 @@ function bankNoticeDate(raw){
     if(v){d=+v[1];m=mon[v[2].slice(0,3).toLowerCase()]||0;y=+v[3];}
     else {
      // ABA PayWay: "on Oct 04, 10:27 AM" (bank notice has no year).
-     v=value.match(/^([a-z]{3,9})\s+(\d{1,2})(?:\s*,?\s+(\d{4})(?!\d))?(?:\s*,|\s|$)/i);
-     if(v){m=mon[v[1].slice(0,3).toLowerCase()]||0;d=+v[2];y=v[3]?+v[3]:+(new Date(Date.now()+7*3600000).toISOString().slice(0,4));}
+     v=value.match(/^([a-z]{3,9})\s+(\d{1,2})(?:(?:\s*,\s*|\s+)(\d{4})(?!\d))?(?:\s*,|\s|$)/i);
+     if(v){
+      m=mon[v[1].slice(0,3).toLowerCase()]||0;d=+v[2];
+      if(v[3])y=+v[3]; // Explicit years must never be silently rolled back.
+      else for(const year of [currentYear,currentYear-1]){
+       const candidate=[year,String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
+       const check=new Date(Date.UTC(year,m-1,d));
+       if(check.getUTCFullYear()===year&&check.getUTCMonth()+1===m&&check.getUTCDate()===d&&candidate<=today){y=year;break;}
+      }
+     }
     }
    }
   }
   const iso=[String(y).padStart(4,"0"),String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-");
   const test=new Date(Date.UTC(y,m-1,d));
-  if(y>=2000&&y<=2100&&test.getUTCFullYear()===y&&test.getUTCMonth()+1===m&&test.getUTCDate()===d&&iso<=new Date(Date.now()+7*3600000).toISOString().slice(0,10))candidates.add(iso);
+  if(y>=2000&&y<=2100&&test.getUTCFullYear()===y&&test.getUTCMonth()+1===m&&test.getUTCDate()===d&&iso<=today)candidates.add(iso);
  }
  return candidates.size===1?[...candidates][0]:null;
 }
